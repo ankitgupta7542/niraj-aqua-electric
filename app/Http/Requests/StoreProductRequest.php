@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class StoreProductRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user() && $this->user()->isAdmin();
+    }
+
+    public function rules(): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:255'],
+            'sku' => ['required', 'string', 'max:100', 'unique:products,sku'],
+            'category_id' => ['required', 'exists:categories,id'],
+            'brand' => ['nullable', 'string', 'max:100'],
+            'model_number' => ['nullable', 'string', 'max:100'],
+            'purchase_price' => ['required', 'numeric', 'min:0'],
+            'selling_price' => ['required', 'numeric', 'min:0'],
+            'minimum_selling_price' => ['required', 'numeric', 'min:0', 'lte:selling_price'],
+            'current_stock' => ['required', 'integer', 'min:0'],
+            'low_stock_threshold' => ['required', 'integer', 'min:0'],
+            'short_description' => ['nullable', 'string', 'max:500'],
+            'description' => ['nullable', 'string'],
+            'notes' => ['nullable', 'string'],
+            'status' => ['required', 'in:active,inactive'],
+            'images' => ['nullable', 'array', 'max:5'],
+            'images.*' => ['image', 'mimes:jpeg,png,jpg,webp,svg,gif', 'max:4096'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'minimum_selling_price.lte' => 'The minimum selling price must not be greater than the normal selling price.',
+            'images.*.max' => 'Each image must not exceed 4MB.',
+            'sku.unique' => 'This SKU / Product Code is already in use by another product.',
+        ];
+    }
+}
