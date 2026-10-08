@@ -20,3 +20,4 @@ class StoreCategoryRequest extends FormRequest
         ];
     }
 }
+

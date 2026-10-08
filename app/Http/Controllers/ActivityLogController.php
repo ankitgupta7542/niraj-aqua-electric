@@ -34,3 +34,4 @@ class ActivityLogController extends Controller
         return view('activity_logs.index', compact('logs', 'users', 'actions', 'search', 'userId', 'action', 'fromDate', 'toDate'));
     }
 }
+

@@ -23,3 +23,4 @@ class UpdateCategoryRequest extends FormRequest
         ];
     }
 }
+

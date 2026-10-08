@@ -109,3 +109,4 @@ class CategoryController extends Controller
             ->with('success', "Category '{$name}' deleted successfully.");
     }
 }
+

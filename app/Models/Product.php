@@ -182,3 +182,4 @@ class Product extends Model
         };
     }
 }
+

@@ -29,3 +29,4 @@ class Setting extends Model
         Cache::forget("setting_{$key}");
     }
 }
+

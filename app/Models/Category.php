@@ -53,3 +53,4 @@ class Category extends Model
         });
     }
 }
+

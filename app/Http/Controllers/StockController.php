@@ -175,3 +175,4 @@ class StockController extends Controller
         ));
     }
 }
+

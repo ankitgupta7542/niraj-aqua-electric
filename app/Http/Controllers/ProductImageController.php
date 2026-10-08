@@ -62,3 +62,4 @@ class ProductImageController extends Controller
         return back()->with('success', 'Image removed successfully.');
     }
 }
+

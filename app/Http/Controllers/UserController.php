@@ -129,3 +129,4 @@ class UserController extends Controller
             ->with('success', "User '{$name}' deleted successfully.");
     }
 }
+

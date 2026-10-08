@@ -10,3 +10,4 @@
     @yield('content')
 </body>
 </html>
+

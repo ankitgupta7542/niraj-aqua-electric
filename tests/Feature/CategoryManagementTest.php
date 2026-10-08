@@ -82,3 +82,4 @@ class CategoryManagementTest extends TestCase
         $this->assertSoftDeleted('categories', ['id' => $category->id]);
     }
 }
+

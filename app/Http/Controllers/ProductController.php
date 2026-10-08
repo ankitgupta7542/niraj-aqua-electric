@@ -279,3 +279,4 @@ class ProductController extends Controller
             ->with('success', "Product '{$name}' deleted successfully.");
     }
 }
+

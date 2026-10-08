@@ -43,3 +43,4 @@ class ProductImage extends Model
         }
     }
 }
+

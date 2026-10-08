@@ -100,3 +100,4 @@ class AuthorizationTest extends TestCase
         $response->assertSee('100.00');
     }
 }
+

@@ -125,3 +125,4 @@ class StockManagementTest extends TestCase
         ]);
     }
 }
+
