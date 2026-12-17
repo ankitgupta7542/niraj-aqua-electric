@@ -179,4 +179,57 @@ class ProductManagementTest extends TestCase
             'current_stock' => 15,
         ]);
     }
+
+    public function test_deleted_product_sku_can_be_reused(): void
+    {
+        $product = Product::create([
+            'category_id' => $this->category->id,
+            'name' => 'Old Wire',
+            'sku' => 'WIR-REUSE',
+            'purchase_price' => 50,
+            'selling_price' => 80,
+            'minimum_selling_price' => 70,
+            'current_stock' => 0,
+            'low_stock_threshold' => 2,
+            'status' => 'active',
+        ]);
+        $this->actingAs($this->admin)->delete(route('products.destroy', $product));
+
+        $response = $this->actingAs($this->admin)->post(route('products.store'), [
+            'category_id' => $this->category->id,
+            'name' => 'New Wire',
+            'sku' => 'WIR-REUSE',
+            'purchase_price' => 60,
+            'selling_price' => 90,
+            'minimum_selling_price' => 80,
+            'current_stock' => 0,
+            'low_stock_threshold' => 2,
+            'status' => 'active',
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $this->assertSoftDeleted('products', ['id' => $product->id]);
+        $this->assertDatabaseHas('products', ['name' => 'New Wire', 'sku' => 'WIR-REUSE', 'deleted_at' => null]);
+    }
+
+    public function test_edit_form_keeps_inactive_current_category_selectable(): void
+    {
+        $inactiveCategory = Category::create(['name' => 'Discontinued Range', 'status' => 'inactive']);
+        $product = Product::create([
+            'category_id' => $inactiveCategory->id,
+            'name' => 'Legacy Switch',
+            'sku' => 'SWT-OLD',
+            'purchase_price' => 10,
+            'selling_price' => 20,
+            'minimum_selling_price' => 15,
+            'current_stock' => 3,
+            'low_stock_threshold' => 1,
+            'status' => 'active',
+        ]);
+
+        $response = $this->actingAs($this->admin)->get(route('products.edit', $product));
+
+        $response->assertOk();
+        $response->assertSee('Discontinued Range');
+    }
 }

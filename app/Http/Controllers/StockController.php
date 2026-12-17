@@ -10,6 +10,7 @@ use App\Models\Setting;
 use App\Models\StockHistory;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -72,67 +73,61 @@ class StockController extends Controller
         }
 
         $validated = $request->validated();
-        $product = Product::findOrFail($validated['product_id']);
-
-        $previousQuantity = $product->current_stock;
         $adjustmentAmount = (int) $validated['quantity'];
         $type = $validated['type'];
         $reason = $validated['reason'];
 
-        $newQuantity = $previousQuantity;
-        $quantityChanged = 0;
-
-        if ($type === 'Stock Added') {
-            if ($adjustmentAmount <= 0) {
-                return back()->withErrors(['quantity' => 'Quantity added must be greater than zero.']);
-            }
-            $newQuantity = $previousQuantity + $adjustmentAmount;
-            $quantityChanged = $adjustmentAmount;
-        } elseif ($type === 'Stock Removed') {
-            if ($adjustmentAmount <= 0) {
-                return back()->withErrors(['quantity' => 'Quantity removed must be greater than zero.']);
-            }
-            if ($adjustmentAmount > $previousQuantity) {
-                return back()->withErrors(['quantity' => "Cannot remove {$adjustmentAmount} units. Only {$previousQuantity} units available in stock."]);
-            }
-            $newQuantity = $previousQuantity - $adjustmentAmount;
-            $quantityChanged = -$adjustmentAmount;
-        } elseif ($type === 'Manual Adjustment') {
-            if ($adjustmentAmount < 0) {
-                return back()->withErrors(['quantity' => 'Stock quantity cannot be negative.']);
-            }
-            $newQuantity = $adjustmentAmount;
-            $quantityChanged = $newQuantity - $previousQuantity;
+        if ($type !== 'Manual Adjustment' && $adjustmentAmount <= 0) {
+            return back()->withErrors(['quantity' => 'Quantity must be greater than zero.']);
         }
 
-        DB::beginTransaction();
         try {
-            $product->update(['current_stock' => $newQuantity]);
+            return DB::transaction(function () use ($validated, $user, $type, $reason, $adjustmentAmount): RedirectResponse {
+                // Lock the row so two people adjusting the same product at once cannot overwrite each other.
+                $product = Product::lockForUpdate()->findOrFail($validated['product_id']);
 
-            StockHistory::create([
-                'product_id' => $product->id,
-                'user_id' => $user->id,
-                'previous_quantity' => $previousQuantity,
-                'quantity_changed' => $quantityChanged,
-                'new_quantity' => $newQuantity,
-                'type' => $type,
-                'reason' => $reason,
-            ]);
+                if (! $user->isAdmin() && $product->status !== 'active') {
+                    abort(403, 'This product is inactive. Only the administrator can adjust its stock.');
+                }
 
-            ActivityLog::record(
-                action: 'stock_adjusted',
-                entityType: 'Product',
-                entityId: $product->id,
-                description: "Stock adjusted for '{$product->name}' by {$user->name}. Type: {$type}, Change: {$quantityChanged}, Stock: {$previousQuantity} -> {$newQuantity}. Reason: {$reason}"
-            );
+                $previousQuantity = $product->current_stock;
 
-            DB::commit();
+                if ($type === 'Stock Removed' && $adjustmentAmount > $previousQuantity) {
+                    return back()->withErrors(['quantity' => "Cannot remove {$adjustmentAmount} units. Only {$previousQuantity} units available in stock."]);
+                }
 
-            return back()->with('success', "Stock for '{$product->name}' successfully updated to {$newQuantity} units.");
-        } catch (\Exception $e) {
-            DB::rollBack();
+                $newQuantity = match ($type) {
+                    'Stock Added' => $previousQuantity + $adjustmentAmount,
+                    'Stock Removed' => $previousQuantity - $adjustmentAmount,
+                    default => $adjustmentAmount,
+                };
+                $quantityChanged = $newQuantity - $previousQuantity;
 
-            return back()->withErrors(['error' => 'Failed to adjust stock: '.$e->getMessage()]);
+                $product->update(['current_stock' => $newQuantity]);
+
+                StockHistory::create([
+                    'product_id' => $product->id,
+                    'user_id' => $user->id,
+                    'previous_quantity' => $previousQuantity,
+                    'quantity_changed' => $quantityChanged,
+                    'new_quantity' => $newQuantity,
+                    'type' => $type,
+                    'reason' => $reason,
+                ]);
+
+                ActivityLog::record(
+                    action: 'stock_adjusted',
+                    entityType: 'Product',
+                    entityId: $product->id,
+                    description: "Stock adjusted for '{$product->name}' by {$user->name}. Type: {$type}, Change: {$quantityChanged}, Stock: {$previousQuantity} -> {$newQuantity}. Reason: {$reason}"
+                );
+
+                return back()->with('success', "Stock for '{$product->name}' successfully updated to {$newQuantity} units.");
+            });
+        } catch (QueryException $e) {
+            report($e);
+
+            return back()->withErrors(['error' => 'Stock could not be updated. Please try again.']);
         }
     }
 

@@ -13,6 +13,7 @@ class StockManagementTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private Product $product;
 
     protected function setUp(): void
@@ -124,5 +125,47 @@ class StockManagementTest extends TestCase
             'type' => 'Manual Adjustment',
         ]);
     }
-}
 
+    public function test_manual_adjustment_can_set_stock_to_zero(): void
+    {
+        $response = $this->actingAs($this->admin)->post(route('inventory.stock.adjust'), [
+            'product_id' => $this->product->id,
+            'type' => 'Manual Adjustment',
+            'quantity' => 0,
+            'reason' => 'All units damaged',
+        ]);
+
+        $response->assertSessionHas('success');
+        $this->assertSame(0, $this->product->refresh()->current_stock);
+    }
+
+    public function test_adding_zero_stock_is_rejected(): void
+    {
+        $response = $this->actingAs($this->admin)->post(route('inventory.stock.adjust'), [
+            'product_id' => $this->product->id,
+            'type' => 'Stock Added',
+            'quantity' => 0,
+            'reason' => 'Nothing',
+        ]);
+
+        $response->assertSessionHasErrors('quantity');
+        $this->assertSame(20, $this->product->refresh()->current_stock);
+    }
+
+    public function test_storekeeper_cannot_adjust_stock_of_inactive_product(): void
+    {
+        $storekeeper = User::factory()->create(['role' => 'storekeeper', 'status' => 'active']);
+        $this->product->update(['status' => 'inactive']);
+
+        $response = $this->actingAs($storekeeper)->post(route('inventory.stock.adjust'), [
+            'product_id' => $this->product->id,
+            'type' => 'Stock Removed',
+            'quantity' => 5,
+            'reason' => 'Sold',
+        ]);
+
+        $response->assertForbidden();
+        $this->assertSame(20, $this->product->refresh()->current_stock);
+        $this->assertDatabaseCount('stock_histories', 0);
+    }
+}

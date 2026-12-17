@@ -13,6 +13,7 @@ class CategoryManagementTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private User $storekeeper;
 
     protected function setUp(): void
@@ -81,5 +82,39 @@ class CategoryManagementTest extends TestCase
         $response->assertRedirect(route('categories.index'));
         $this->assertSoftDeleted('categories', ['id' => $category->id]);
     }
-}
 
+    public function test_deleted_category_name_can_be_reused(): void
+    {
+        $category = Category::create(['name' => 'Inverters', 'slug' => 'inverters', 'status' => 'active']);
+        $this->actingAs($this->admin)->delete(route('categories.destroy', $category));
+
+        $response = $this->actingAs($this->admin)->post(route('categories.store'), [
+            'name' => 'Inverters',
+            'status' => 'active',
+        ]);
+
+        $response->assertRedirect(route('categories.index'));
+        $response->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('categories', ['name' => 'Inverters', 'slug' => 'inverters', 'deleted_at' => null]);
+    }
+
+    public function test_names_with_the_same_slug_get_distinct_slugs(): void
+    {
+        Category::create(['name' => 'LED Bulbs', 'status' => 'active']);
+
+        $response = $this->actingAs($this->admin)->post(route('categories.store'), [
+            'name' => 'LED-Bulbs',
+            'status' => 'active',
+        ]);
+
+        $response->assertRedirect(route('categories.index'));
+        $this->assertDatabaseHas('categories', ['name' => 'LED-Bulbs', 'slug' => 'led-bulbs-2']);
+    }
+
+    public function test_category_detail_url_has_no_get_page(): void
+    {
+        $category = Category::create(['name' => 'Fans', 'status' => 'active']);
+
+        $this->actingAs($this->admin)->get("/categories/{$category->id}")->assertMethodNotAllowed();
+    }
+}

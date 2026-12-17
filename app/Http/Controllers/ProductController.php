@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\StockHistory;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -123,11 +124,12 @@ class ProductController extends Controller
 
             return redirect()->route('products.show', $product)
                 ->with('success', "Product '{$product->name}' created successfully.");
-        } catch (\Exception $e) {
+        } catch (QueryException $e) {
             DB::rollBack();
+            report($e);
 
             return back()->withInput()->withErrors([
-                'error' => 'Failed to create product: '.$e->getMessage(),
+                'error' => 'Product could not be saved. Please try again.',
             ]);
         }
     }
@@ -150,7 +152,11 @@ class ProductController extends Controller
 
     public function edit(Product $product): View
     {
-        $categories = Category::active()->orderBy('name')->get();
+        // Keep the product's current category selectable even if it has since been made inactive.
+        $categories = Category::query()
+            ->where(fn ($query) => $query->active()->orWhere('id', $product->category_id))
+            ->orderBy('name')
+            ->get();
         $currencySymbol = Setting::get('currency_symbol', '₹');
 
         return view('products.edit', compact('product', 'categories', 'currencySymbol'));
@@ -216,11 +222,12 @@ class ProductController extends Controller
 
             return redirect()->route('products.show', $product)
                 ->with('success', "Product '{$product->name}' updated successfully.");
-        } catch (\Exception $e) {
+        } catch (QueryException $e) {
             DB::rollBack();
+            report($e);
 
             return back()->withInput()->withErrors([
-                'error' => 'Failed to update product: '.$e->getMessage(),
+                'error' => 'Product could not be updated. Please try again.',
             ]);
         }
     }
@@ -230,14 +237,19 @@ class ProductController extends Controller
         $user = Auth::user();
         $name = $product->name;
         $id = $product->id;
+        $sku = $product->sku;
 
-        $product->delete();
+        DB::transaction(function () use ($product, $id, $sku): void {
+            // Free the SKU so a new product can reuse it; the deleted row keeps a tagged copy.
+            $product->update(['sku' => "{$sku}-DELETED-{$id}"]);
+            $product->delete();
+        });
 
         ActivityLog::record(
             action: 'product_deleted',
             entityType: 'Product',
             entityId: $id,
-            description: "Product '{$name}' (ID: {$id}) soft deleted by {$user->name}."
+            description: "Product '{$name}' (SKU: {$sku}, ID: {$id}) soft deleted by {$user->name}."
         );
 
         return redirect()->route('products.index')

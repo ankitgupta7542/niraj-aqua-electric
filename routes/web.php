@@ -40,10 +40,10 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
 
         // Categories Management
-        Route::resource('categories', CategoryController::class);
+        Route::resource('categories', CategoryController::class)->except('show');
 
         // Users Management
-        Route::resource('users', UserController::class);
+        Route::resource('users', UserController::class)->except('show');
 
         // Audit Logs
         Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
