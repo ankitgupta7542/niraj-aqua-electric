@@ -4,12 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Product;
-use App\Models\StockHistory;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AcceptanceCriteriaWorkflowTest extends TestCase
@@ -18,8 +15,6 @@ class AcceptanceCriteriaWorkflowTest extends TestCase
 
     public function test_complete_admin_and_storekeeper_acceptance_workflow(): void
     {
-        Storage::fake('public');
-
         // Step 1: Users exist
         $admin = User::create([
             'name' => 'Store Owner (Admin)',
@@ -56,10 +51,6 @@ class AcceptanceCriteriaWorkflowTest extends TestCase
         $this->assertNotNull($category);
 
         // Admin creates product: Philips LED Bulb 9W
-        $png1 = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
-        $img1 = UploadedFile::fake()->createWithContent('philips_front.png', $png1);
-        $img2 = UploadedFile::fake()->createWithContent('philips_box.png', $png1);
-
         $prodRes = $this->actingAs($admin)->post(route('products.store'), [
             'category_id' => $category->id,
             'name' => 'Philips LED Bulb 9W',
@@ -72,7 +63,6 @@ class AcceptanceCriteriaWorkflowTest extends TestCase
             'current_stock' => 50,
             'low_stock_threshold' => 10,
             'status' => 'active',
-            'images' => [$img1, $img2],
         ]);
 
         $product = Product::where('sku', 'PHI-LED-9W')->first();

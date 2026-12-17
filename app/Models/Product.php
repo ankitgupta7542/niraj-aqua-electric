@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Product extends Model
@@ -45,16 +44,6 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
-    }
-
-    public function images(): HasMany
-    {
-        return $this->hasMany(ProductImage::class)->orderBy('sort_order', 'asc')->orderBy('id', 'asc');
-    }
-
-    public function primaryImage(): HasOne
-    {
-        return $this->hasOne(ProductImage::class)->where('is_primary', true);
     }
 
     public function stockHistories(): HasMany
@@ -103,12 +92,6 @@ class Product extends Model
         return (float) ($this->margin * $this->current_stock);
     }
 
-    public function getPrimaryImageUrlAttribute(): ?string
-    {
-        $primary = $this->images->firstWhere('is_primary', true) ?? $this->images->first();
-        return $primary ? asset('storage/' . $primary->image_path) : null;
-    }
-
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', 'active');
@@ -141,26 +124,26 @@ class Product extends Model
 
     public function scopeFilter(Builder $query, array $filters): Builder
     {
-        if (!empty($filters['category_id'])) {
+        if (! empty($filters['category_id'])) {
             $query->where('category_id', $filters['category_id']);
         }
 
-        if (!empty($filters['stock_status'])) {
+        if (! empty($filters['stock_status'])) {
             if ($filters['stock_status'] === 'out_of_stock') {
                 $query->where('current_stock', '<=', 0);
             } elseif ($filters['stock_status'] === 'low_stock') {
                 $query->where('current_stock', '>', 0)
-                      ->whereColumn('current_stock', '<=', 'low_stock_threshold');
+                    ->whereColumn('current_stock', '<=', 'low_stock_threshold');
             } elseif ($filters['stock_status'] === 'in_stock') {
                 $query->whereColumn('current_stock', '>', 'low_stock_threshold');
             }
         }
 
-        if (!empty($filters['status'])) {
+        if (! empty($filters['status'])) {
             $query->where('status', $filters['status']);
         }
 
-        if (!empty($filters['brand'])) {
+        if (! empty($filters['brand'])) {
             $query->where('brand', $filters['brand']);
         }
 
@@ -182,4 +165,3 @@ class Product extends Model
         };
     }
 }
-

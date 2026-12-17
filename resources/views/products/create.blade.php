@@ -1,7 +1,7 @@
 @extends('layouts.app', [
     'title' => 'Add New Product',
     'pageHeading' => 'Add New Product',
-    'pageSubheading' => 'Register a new product with pricing, stock thresholds and images.'
+    'pageSubheading' => 'Register a new product with pricing and stock thresholds.'
 ])
 
 @section('content')
@@ -13,7 +13,7 @@
         </a>
     </div>
 
-    <form action="{{ route('products.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+    <form action="{{ route('products.store') }}" method="POST" class="space-y-6">
         @csrf
 
         <!-- Card 1: Basic Information -->
@@ -167,23 +167,6 @@
                         placeholder="e.g. Kept on Rack B-3, bought from Gupta Electrical Wholesale"
                         class="w-full text-sm rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 focus:ring-1 focus:ring-blue-600 focus:border-blue-600">{{ old('notes') }}</textarea>
                 </div>
-            </div>
-        </div>
-
-        <!-- Card 5: Product Images Upload -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
-            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider pb-2 border-b border-slate-100 flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-cyan-600"></span>
-                Product Photos (Upload 2 or more images)
-            </h3>
-
-            <p class="text-xs text-slate-500">
-                Upload clear photos of the product and its box/specification label so staff can easily identify it. First image uploaded will be set as primary. Supports JPG, PNG, WebP up to 4MB each.
-            </p>
-
-            <div class="mt-2">
-                <input type="file" name="images[]" multiple accept="image/*"
-                    class="block w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 transition cursor-pointer">
             </div>
         </div>
 

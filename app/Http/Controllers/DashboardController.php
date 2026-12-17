@@ -19,13 +19,13 @@ class DashboardController extends Controller
         $isAdmin = $user->isAdmin();
 
         // High level stats
-        $totalProducts = Product::when(! $isAdmin, fn($q) => $q->active())->count();
-        $totalStock = Product::when(! $isAdmin, fn($q) => $q->active())->sum('current_stock');
-        $lowStockCount = Product::when(! $isAdmin, fn($q) => $q->active())
+        $totalProducts = Product::when(! $isAdmin, fn ($q) => $q->active())->count();
+        $totalStock = Product::when(! $isAdmin, fn ($q) => $q->active())->sum('current_stock');
+        $lowStockCount = Product::when(! $isAdmin, fn ($q) => $q->active())
             ->where('current_stock', '>', 0)
             ->whereColumn('current_stock', '<=', 'low_stock_threshold')
             ->count();
-        $outOfStockCount = Product::when(! $isAdmin, fn($q) => $q->active())
+        $outOfStockCount = Product::when(! $isAdmin, fn ($q) => $q->active())
             ->where('current_stock', '<=', 0)
             ->count();
         $totalCategories = Category::active()->count();
@@ -38,8 +38,8 @@ class DashboardController extends Controller
         }
 
         // Low stock products alert list
-        $lowStockProducts = Product::with(['category', 'images'])
-            ->when(! $isAdmin, fn($q) => $q->active())
+        $lowStockProducts = Product::with('category')
+            ->when(! $isAdmin, fn ($q) => $q->active())
             ->whereColumn('current_stock', '<=', 'low_stock_threshold')
             ->orderBy('current_stock', 'asc')
             ->take(6)
@@ -52,8 +52,8 @@ class DashboardController extends Controller
             ->get();
 
         // Recently added products
-        $recentlyAdded = Product::with(['category', 'images'])
-            ->when(! $isAdmin, fn($q) => $q->active())
+        $recentlyAdded = Product::with('category')
+            ->when(! $isAdmin, fn ($q) => $q->active())
             ->latest()
             ->take(6)
             ->get();
@@ -75,4 +75,3 @@ class DashboardController extends Controller
         ));
     }
 }
-

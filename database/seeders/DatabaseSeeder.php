@@ -5,13 +5,11 @@ namespace Database\Seeders;
 use App\Models\ActivityLog;
 use App\Models\Category;
 use App\Models\Product;
-use App\Models\ProductImage;
 use App\Models\Setting;
 use App\Models\StockHistory;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
@@ -86,25 +84,6 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        // Ensure directory exists for product placeholder images
-        if (!Storage::disk('public')->exists('products')) {
-            Storage::disk('public')->makeDirectory('products');
-        }
-
-        // Generate a helper SVG for mock images
-        $generateSvg = function ($text, $color) {
-            return <<<SVG
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
-  <rect width="600" height="600" fill="{$color}"/>
-  <rect x="20" y="20" width="560" height="560" fill="none" stroke="#ffffff" stroke-width="4" stroke-opacity="0.3" rx="16"/>
-  <circle cx="300" cy="240" r="80" fill="#ffffff" fill-opacity="0.15"/>
-  <path d="M260 240 L340 240 M300 200 L300 280" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
-  <text x="300" y="380" font-family="system-ui, sans-serif" font-size="28" font-weight="bold" fill="#ffffff" text-anchor="middle">{$text}</text>
-  <text x="300" y="420" font-family="system-ui, sans-serif" font-size="18" fill="#ffffff" fill-opacity="0.8" text-anchor="middle">Niraj Aqua Electric</text>
-</svg>
-SVG;
-        };
-
         // 4. Products Sample Data
         $productsData = [
             [
@@ -120,7 +99,6 @@ SVG;
                 'minimum_selling_price' => 1500.00,
                 'current_stock' => 45,
                 'low_stock_threshold' => 10,
-                'color' => '#dc2626',
             ],
             [
                 'name' => 'Havells 2.5 Sqmm FR-LSH Copper Wire Blue 90m',
@@ -135,7 +113,6 @@ SVG;
                 'minimum_selling_price' => 2450.00,
                 'current_stock' => 28,
                 'low_stock_threshold' => 8,
-                'color' => '#2563eb',
             ],
             [
                 'name' => 'Finolex 4.0 Sqmm Industrial Cable Black 100m',
@@ -150,7 +127,6 @@ SVG;
                 'minimum_selling_price' => 3900.00,
                 'current_stock' => 4, // Low stock demo
                 'low_stock_threshold' => 5,
-                'color' => '#1e293b',
             ],
             [
                 'name' => 'Philips LED Bulb 9W Cool Day White',
@@ -165,7 +141,6 @@ SVG;
                 'minimum_selling_price' => 100.00,
                 'current_stock' => 120,
                 'low_stock_threshold' => 20,
-                'color' => '#0284c7',
             ],
             [
                 'name' => 'Syska LED Bulb 12W Warm White B22',
@@ -180,7 +155,6 @@ SVG;
                 'minimum_selling_price' => 140.00,
                 'current_stock' => 3, // Low stock demo
                 'low_stock_threshold' => 10,
-                'color' => '#d97706',
             ],
             [
                 'name' => 'Wipro Garnet 20W LED Batten Light 4ft',
@@ -195,7 +169,6 @@ SVG;
                 'minimum_selling_price' => 220.00,
                 'current_stock' => 50,
                 'low_stock_threshold' => 15,
-                'color' => '#059669',
             ],
             [
                 'name' => 'Havells Adore 15W Slim Round LED Panel',
@@ -210,7 +183,6 @@ SVG;
                 'minimum_selling_price' => 420.00,
                 'current_stock' => 25,
                 'low_stock_threshold' => 8,
-                'color' => '#7c3aed',
             ],
             [
                 'name' => 'Anchor Roma 10A 1-Way Modular Switch White',
@@ -225,7 +197,6 @@ SVG;
                 'minimum_selling_price' => 38.00,
                 'current_stock' => 200,
                 'low_stock_threshold' => 30,
-                'color' => '#475569',
             ],
             [
                 'name' => 'Anchor Roma 16A 6-Pin Shuttered Socket',
@@ -240,7 +211,6 @@ SVG;
                 'minimum_selling_price' => 120.00,
                 'current_stock' => 0, // Out of stock demo
                 'low_stock_threshold' => 15,
-                'color' => '#64748b',
             ],
             [
                 'name' => 'Schneider Electric 16A Single Pole C-Curve MCB',
@@ -255,7 +225,6 @@ SVG;
                 'minimum_selling_price' => 190.00,
                 'current_stock' => 40,
                 'low_stock_threshold' => 10,
-                'color' => '#16a34a',
             ],
             [
                 'name' => 'Legrand DX3 32A Double Pole Isolator MCB',
@@ -270,7 +239,6 @@ SVG;
                 'minimum_selling_price' => 430.00,
                 'current_stock' => 14,
                 'low_stock_threshold' => 6,
-                'color' => '#ea580c',
             ],
             [
                 'name' => 'Crompton Hill Briz 1200mm Ceiling Fan Opal White',
@@ -285,7 +253,6 @@ SVG;
                 'minimum_selling_price' => 1800.00,
                 'current_stock' => 18,
                 'low_stock_threshold' => 5,
-                'color' => '#0891b2',
             ],
             [
                 'name' => 'Orient Electric Apex-FX 1200mm High Speed Fan Brown',
@@ -300,7 +267,6 @@ SVG;
                 'minimum_selling_price' => 1750.00,
                 'current_stock' => 22,
                 'low_stock_threshold' => 5,
-                'color' => '#78350f',
             ],
             [
                 'name' => 'Kent Grand Plus RO Water Purifier 9L',
@@ -315,7 +281,6 @@ SVG;
                 'minimum_selling_price' => 15200.00,
                 'current_stock' => 6,
                 'low_stock_threshold' => 2,
-                'color' => '#0369a1',
             ],
             [
                 'name' => 'Aquaguard Sure Delight NXT RO Water Purifier',
@@ -330,7 +295,6 @@ SVG;
                 'minimum_selling_price' => 9900.00,
                 'current_stock' => 8,
                 'low_stock_threshold' => 3,
-                'color' => '#0284c7',
             ],
             [
                 'name' => 'Dow Filmtec 75 GPD RO Membrane Original',
@@ -345,7 +309,6 @@ SVG;
                 'minimum_selling_price' => 1550.00,
                 'current_stock' => 35,
                 'low_stock_threshold' => 8,
-                'color' => '#0d9488',
             ],
             [
                 'name' => 'Pre-Carbon Filter Cartridge 10 Inch Spun',
@@ -360,7 +323,6 @@ SVG;
                 'minimum_selling_price' => 200.00,
                 'current_stock' => 60,
                 'low_stock_threshold' => 15,
-                'color' => '#334155',
             ],
             [
                 'name' => 'Taparia 8 Inch Combination Plier Insulated',
@@ -375,7 +337,6 @@ SVG;
                 'minimum_selling_price' => 260.00,
                 'current_stock' => 15,
                 'low_stock_threshold' => 4,
-                'color' => '#b91c1c',
             ],
             [
                 'name' => 'Stanley Heavy Duty Digital Multimeter',
@@ -390,7 +351,6 @@ SVG;
                 'minimum_selling_price' => 1150.00,
                 'current_stock' => 2, // Low stock demo
                 'low_stock_threshold' => 3,
-                'color' => '#eab308',
             ],
             [
                 'name' => 'Supreme 1 Inch CPVC Brass Elbow 90 Deg',
@@ -405,7 +365,6 @@ SVG;
                 'minimum_selling_price' => 95.00,
                 'current_stock' => 85,
                 'low_stock_threshold' => 20,
-                'color' => '#ca8a04',
             ],
             [
                 'name' => 'Astral 1 Inch CPVC Ball Valve Heavy Duty',
@@ -420,7 +379,6 @@ SVG;
                 'minimum_selling_price' => 200.00,
                 'current_stock' => 30,
                 'low_stock_threshold' => 8,
-                'color' => '#0284c7',
             ],
         ];
 
@@ -444,30 +402,6 @@ SVG;
                     'low_stock_threshold' => $item['low_stock_threshold'],
                     'status' => 'active',
                 ]
-            );
-
-            // Generate 2 sample images for each product
-            $image1File = 'products/' . $product->sku . '_primary.svg';
-            $image2File = 'products/' . $product->sku . '_detail.svg';
-
-            if (!Storage::disk('public')->exists($image1File)) {
-                $svg1 = $generateSvg($product->brand . ' - ' . substr($product->name, 0, 20), $item['color']);
-                Storage::disk('public')->put($image1File, $svg1);
-            }
-
-            if (!Storage::disk('public')->exists($image2File)) {
-                $svg2 = $generateSvg('Box / Spec: ' . $product->sku, '#334155');
-                Storage::disk('public')->put($image2File, $svg2);
-            }
-
-            ProductImage::firstOrCreate(
-                ['product_id' => $product->id, 'image_path' => $image1File],
-                ['sort_order' => 1, 'is_primary' => true]
-            );
-
-            ProductImage::firstOrCreate(
-                ['product_id' => $product->id, 'image_path' => $image2File],
-                ['sort_order' => 2, 'is_primary' => false]
             );
 
             // Create initial stock history

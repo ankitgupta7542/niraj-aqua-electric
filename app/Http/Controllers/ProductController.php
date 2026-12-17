@@ -7,15 +7,12 @@ use App\Http\Requests\UpdateProductRequest;
 use App\Models\ActivityLog;
 use App\Models\Category;
 use App\Models\Product;
-use App\Models\ProductImage;
 use App\Models\Setting;
 use App\Models\StockHistory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ProductController extends Controller
@@ -32,8 +29,8 @@ class ProductController extends Controller
         $status = $isAdmin ? $request->query('status') : 'active';
         $sort = $request->query('sort', 'newest');
 
-        $query = Product::with(['category', 'images'])
-            ->when(! $isAdmin, fn($q) => $q->active())
+        $query = Product::with('category')
+            ->when(! $isAdmin, fn ($q) => $q->active())
             ->search($search)
             ->filter([
                 'category_id' => $categoryId,
@@ -46,7 +43,7 @@ class ProductController extends Controller
         $products = $query->paginate(15)->withQueryString();
 
         $categories = Category::active()->orderBy('name')->get();
-        $brands = Product::when(! $isAdmin, fn($q) => $q->active())
+        $brands = Product::when(! $isAdmin, fn ($q) => $q->active())
             ->whereNotNull('brand')
             ->distinct()
             ->orderBy('brand')
@@ -102,21 +99,6 @@ class ProductController extends Controller
                 'status' => $validated['status'],
             ]);
 
-            // Handle image uploads
-            if ($request->hasFile('images')) {
-                foreach ($request->file('images') as $index => $file) {
-                    $filename = Str::random(24) . '.' . $file->getClientOriginalExtension();
-                    $path = $file->storeAs('products', $filename, 'public');
-
-                    ProductImage::create([
-                        'product_id' => $product->id,
-                        'image_path' => $path,
-                        'sort_order' => $index + 1,
-                        'is_primary' => $index === 0,
-                    ]);
-                }
-            }
-
             // Record initial stock if > 0
             if ($product->current_stock > 0) {
                 StockHistory::create([
@@ -143,8 +125,9 @@ class ProductController extends Controller
                 ->with('success', "Product '{$product->name}' created successfully.");
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()->withErrors([
-                'error' => 'Failed to create product: ' . $e->getMessage(),
+                'error' => 'Failed to create product: '.$e->getMessage(),
             ]);
         }
     }
@@ -159,7 +142,7 @@ class ProductController extends Controller
             abort(404, 'Product not found.');
         }
 
-        $product->load(['category', 'images', 'stockHistories.user']);
+        $product->load(['category', 'stockHistories.user']);
         $currencySymbol = Setting::get('currency_symbol', '₹');
 
         return view('products.show', compact('product', 'isAdmin', 'currencySymbol'));
@@ -169,7 +152,6 @@ class ProductController extends Controller
     {
         $categories = Category::active()->orderBy('name')->get();
         $currencySymbol = Setting::get('currency_symbol', '₹');
-        $product->load('images');
 
         return view('products.edit', compact('product', 'categories', 'currencySymbol'));
     }
@@ -217,24 +199,6 @@ class ProductController extends Controller
                 ]);
             }
 
-            // Handle new images upload
-            if ($request->hasFile('images')) {
-                $currentMaxSort = $product->images()->max('sort_order') ?? 0;
-                $hasPrimary = $product->images()->where('is_primary', true)->exists();
-
-                foreach ($request->file('images') as $idx => $file) {
-                    $filename = Str::random(24) . '.' . $file->getClientOriginalExtension();
-                    $path = $file->storeAs('products', $filename, 'public');
-
-                    ProductImage::create([
-                        'product_id' => $product->id,
-                        'image_path' => $path,
-                        'sort_order' => $currentMaxSort + $idx + 1,
-                        'is_primary' => (! $hasPrimary && $idx === 0),
-                    ]);
-                }
-            }
-
             // Log price changes if changed
             $priceNote = '';
             if ($oldSelling != $product->selling_price || $oldMin != $product->minimum_selling_price || $oldPurchase != $product->purchase_price) {
@@ -254,8 +218,9 @@ class ProductController extends Controller
                 ->with('success', "Product '{$product->name}' updated successfully.");
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()->withErrors([
-                'error' => 'Failed to update product: ' . $e->getMessage(),
+                'error' => 'Failed to update product: '.$e->getMessage(),
             ]);
         }
     }
@@ -279,4 +244,3 @@ class ProductController extends Controller
             ->with('success', "Product '{$name}' deleted successfully.");
     }
 }
-

@@ -6,8 +6,6 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ProductManagementTest extends TestCase
@@ -15,6 +13,7 @@ class ProductManagementTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private Category $category;
 
     protected function setUp(): void
@@ -33,14 +32,8 @@ class ProductManagementTest extends TestCase
         ]);
     }
 
-    public function test_admin_can_create_product_with_images_and_stock_history(): void
+    public function test_admin_can_create_product_with_opening_stock_history(): void
     {
-        Storage::fake('public');
-
-        $pngContent = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
-        $file1 = UploadedFile::fake()->createWithContent('wire1.png', $pngContent);
-        $file2 = UploadedFile::fake()->createWithContent('wire2.png', $pngContent);
-
         $response = $this->actingAs($this->admin)->post(route('products.store'), [
             'category_id' => $this->category->id,
             'name' => 'Polycab 1.5 Sqmm Copper Wire Red 90m',
@@ -53,13 +46,11 @@ class ProductManagementTest extends TestCase
             'current_stock' => 25,
             'low_stock_threshold' => 5,
             'status' => 'active',
-            'images' => [$file1, $file2],
         ]);
 
         $product = Product::where('sku', 'WIR-PLY-15R')->first();
         $this->assertNotNull($product);
         $this->assertEquals(25, $product->current_stock);
-        $this->assertCount(2, $product->images);
 
         // Assert initial stock history created
         $this->assertDatabaseHas('stock_histories', [

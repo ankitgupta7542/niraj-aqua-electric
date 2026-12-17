@@ -148,7 +148,6 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                        <th class="py-3 px-4 w-16">Image</th>
                         <th class="py-3 px-4">Product Details</th>
                         <th class="py-3 px-4">Category</th>
                         @if($isAdmin)
@@ -164,19 +163,6 @@
                 <tbody class="divide-y divide-slate-100 text-sm">
                     @forelse($products as $product)
                         <tr class="hover:bg-blue-50/30 transition group">
-                            <!-- Image -->
-                            <td class="py-3 px-4">
-                                <a href="{{ route('products.show', $product) }}" class="block w-12 h-12 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden shrink-0 group-hover:border-blue-400 transition">
-                                    @if($product->primary_image_url)
-                                        <img src="{{ $product->primary_image_url }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
-                                    @else
-                                        <div class="w-full h-full flex items-center justify-center text-slate-400">
-                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                        </div>
-                                    @endif
-                                </a>
-                            </td>
-
                             <!-- Product Info -->
                             <td class="py-3 px-4 max-w-xs">
                                 <a href="{{ route('products.show', $product) }}" class="font-semibold text-slate-900 group-hover:text-blue-600 transition block leading-snug">
@@ -265,7 +251,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ $isAdmin ? '9' : '8' }}" class="py-12 text-center text-slate-400 text-sm">
+                            <td colspan="{{ $isAdmin ? '8' : '7' }}" class="py-12 text-center text-slate-400 text-sm">
                                 <p class="text-base font-medium text-slate-600 mb-1">No products found</p>
                                 <p class="text-xs">Try adjusting your search keywords or clear active filters.</p>
                             </td>
@@ -281,15 +267,6 @@
         @forelse($products as $product)
             <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
                 <div class="flex items-start gap-3">
-                    <a href="{{ route('products.show', $product) }}" class="w-16 h-16 rounded-xl bg-slate-100 border border-slate-200 overflow-hidden shrink-0">
-                        @if($product->primary_image_url)
-                            <img src="{{ $product->primary_image_url }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
-                        @else
-                            <div class="w-full h-full flex items-center justify-center text-slate-400">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                            </div>
-                        @endif
-                    </a>
                     <div class="min-w-0 flex-1">
                         <span class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider block">
                             {{ $product->category->name ?? 'General' }}

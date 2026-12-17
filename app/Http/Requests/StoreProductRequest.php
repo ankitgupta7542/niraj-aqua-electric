@@ -28,8 +28,6 @@ class StoreProductRequest extends FormRequest
             'description' => ['nullable', 'string'],
             'notes' => ['nullable', 'string'],
             'status' => ['required', 'in:active,inactive'],
-            'images' => ['nullable', 'array', 'max:5'],
-            'images.*' => ['image', 'mimes:jpeg,png,jpg,webp,svg,gif', 'max:4096'],
         ];
     }
 
@@ -37,7 +35,6 @@ class StoreProductRequest extends FormRequest
     {
         return [
             'minimum_selling_price.lte' => 'The minimum selling price must not be greater than the normal selling price.',
-            'images.*.max' => 'Each image must not exceed 4MB.',
             'sku.unique' => 'This SKU / Product Code is already in use by another product.',
         ];
     }

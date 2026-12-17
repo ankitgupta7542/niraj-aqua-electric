@@ -30,8 +30,8 @@ class StockController extends Controller
         $categoryId = $request->query('category_id');
         $stockStatus = $request->query('stock_status');
 
-        $query = Product::with(['category', 'images'])
-            ->when(! $isAdmin, fn($q) => $q->active())
+        $query = Product::with('category')
+            ->when(! $isAdmin, fn ($q) => $q->active())
             ->search($search)
             ->filter([
                 'category_id' => $categoryId,
@@ -131,7 +131,8 @@ class StockController extends Controller
             return back()->with('success', "Stock for '{$product->name}' successfully updated to {$newQuantity} units.");
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['error' => 'Failed to adjust stock: ' . $e->getMessage()]);
+
+            return back()->withErrors(['error' => 'Failed to adjust stock: '.$e->getMessage()]);
         }
     }
 
@@ -150,11 +151,11 @@ class StockController extends Controller
         $toDate = $request->query('to_date');
 
         $query = StockHistory::with(['product.category', 'user'])
-            ->when($productId, fn($q) => $q->where('product_id', $productId))
-            ->when($userId, fn($q) => $q->where('user_id', $userId))
-            ->when($type, fn($q) => $q->where('type', $type))
-            ->when($fromDate, fn($q) => $q->whereDate('created_at', '>=', Carbon::parse($fromDate)))
-            ->when($toDate, fn($q) => $q->whereDate('created_at', '<=', Carbon::parse($toDate)))
+            ->when($productId, fn ($q) => $q->where('product_id', $productId))
+            ->when($userId, fn ($q) => $q->where('user_id', $userId))
+            ->when($type, fn ($q) => $q->where('type', $type))
+            ->when($fromDate, fn ($q) => $q->whereDate('created_at', '>=', Carbon::parse($fromDate)))
+            ->when($toDate, fn ($q) => $q->whereDate('created_at', '<=', Carbon::parse($toDate)))
             ->latest();
 
         $histories = $query->paginate(20)->withQueryString();
@@ -175,4 +176,3 @@ class StockController extends Controller
         ));
     }
 }
-

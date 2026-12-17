@@ -9,7 +9,7 @@ A production-ready, internal inventory management and price register application
 - **Price Reference for Bargaining**: Instantly view the normal counter **Selling Price** and the lowest acceptable **Minimum Price** (bargaining floor) during customer negotiations.
 - **Strict Role-Based Security**:
   - **Admin / Owner**: Complete control. Manages products, categories, stock, user accounts, and views confidential financial metrics (Purchase Price, Unit Margins, Potential Profits, Total Stock Value).
-  - **Storekeeper / Staff**: Restricted mode. Super-fast product lookup, image verification, selling and bargaining price checks, and live stock tracking. Purchase prices and sensitive margins are strictly hidden across all screens, network responses, and DOM elements. Restricted admin URLs are blocked at the middleware/policy level.
+  - **Storekeeper / Staff**: Restricted mode. Super-fast product lookup, selling and bargaining price checks, and live stock tracking. Purchase prices and sensitive margins are strictly hidden across all screens, network responses, and DOM elements. Restricted admin URLs are blocked at the middleware/policy level.
 - **Universal Forgiving Search**: Staff don't need to navigate or memorize categories. A global search bar matches across product names, SKUs, brands, models, and partial terms (e.g., `polycab 1.5 red`, `philips 9w`, `kent ro`).
 - **Audit-Logged Stock Adjustments**: Every stock increase, decrease, or manual audit adjustment requires a reason and is recorded in `stock_histories` and `activity_logs` with a timestamp and staff ID.
 - **No Unnecessary Bloat**: Built cleanly without complex ERP/POS/e-commerce baggage (no shopping carts, payment gateways, online checkouts, or complex invoicing).
@@ -33,7 +33,7 @@ A production-ready, internal inventory management and price register application
 - **PHP**: PHP 8.5+
 - **Database**: MySQL 8.0+
 - **Frontend / Styling**: Blade templates, Tailwind CSS v4, Vite
-- **Storage**: Laravel Public Filesystem (`storage/app/public/products` linked to `public/storage`)
+- **Product Photos**: Not stored. Products are text-only (no image uploads), so no file storage is needed.
 - **Testing**: PHPUnit / Laravel Test Suite (32 tests covering Auth, Authorization, Products, Stock, and Acceptance Workflows)
 
 ---
@@ -80,18 +80,13 @@ A production-ready, internal inventory management and price register application
    php artisan key:generate
    ```
 
-6. **Create Public Storage Symlink**:
-   ```bash
-   php artisan storage:link
-   ```
-
-7. **Run Database Migrations and Seeders**:
+6. **Run Database Migrations and Seeders**:
    ```bash
    php artisan migrate:fresh --seed
    ```
-   *This seeds the store database with 11 electrical/RO categories, 21 realistic products with prices, stock levels, and generated product mock photos.*
+   *This seeds the store database with 11 electrical/RO categories and 21 realistic products with prices and stock levels.*
 
-8. **Start Local Development Server**:
+7. **Start Local Development Server**:
    ```bash
    php artisan serve
    ```
@@ -134,11 +129,6 @@ mysqldump.exe -u root niraj_aqua_electric > "backup_niraj_aqua_$(Get-Date -Forma
 ```bash
 mysql -u root -p niraj_aqua_electric < backup_niraj_aqua_20261008.sql
 ```
-
-### Product Photos Backup
-Archive the storage public directory containing product images:
-- **Folder Path**: `storage/app/public/products`
-- Simply include this folder in your scheduled file backup.
 
 ---
 

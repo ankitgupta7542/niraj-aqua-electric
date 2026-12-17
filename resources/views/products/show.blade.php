@@ -36,35 +36,8 @@
 
     <!-- Main Product Showcase Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left: Image Gallery (4 columns on lg) -->
+        <!-- Left: Identifiers (5 columns on lg) -->
         <div class="lg:col-span-5 space-y-4">
-            <!-- Main Preview Box -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-                <div class="aspect-square rounded-xl bg-slate-50 border border-slate-100 overflow-hidden flex items-center justify-center">
-                    @if($product->primary_image_url)
-                        <img id="main-preview-image" src="{{ $product->primary_image_url }}" alt="{{ $product->name }}"
-                            class="w-full h-full object-contain p-2">
-                    @else
-                        <div class="text-center p-8 text-slate-400">
-                            <svg class="w-16 h-16 mx-auto mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                            <span class="text-xs">No image available</span>
-                        </div>
-                    @endif
-                </div>
-
-                <!-- Thumbnails -->
-                @if($product->images->count() > 1)
-                    <div class="flex items-center gap-3 mt-4 overflow-x-auto pb-1">
-                        @foreach($product->images as $img)
-                            <button type="button" onclick="document.getElementById('main-preview-image').src = '{{ $img->url }}'"
-                                class="w-16 h-16 rounded-lg bg-slate-50 border border-slate-200 hover:border-blue-500 overflow-hidden shrink-0 transition focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <img src="{{ $img->url }}" alt="Thumbnail" class="w-full h-full object-cover">
-                            </button>
-                        @endforeach
-                    </div>
-                @endif
-            </div>
-
             <!-- Quick Identification Card -->
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
                 <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Product Identifiers</h3>

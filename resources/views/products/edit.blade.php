@@ -1,7 +1,7 @@
 @extends('layouts.app', [
     'title' => 'Edit ' . $product->name,
     'pageHeading' => 'Edit Product',
-    'pageSubheading' => 'Update product details, prices, stock and photos.'
+    'pageSubheading' => 'Update product details, prices and stock.'
 ])
 
 @section('content')
@@ -13,57 +13,8 @@
         </a>
     </div>
 
-    <!-- Existing Images Management Card -->
-    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
-        <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider pb-2 border-b border-slate-100 flex items-center justify-between">
-            <span class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-cyan-600"></span>
-                Product Photos Gallery ({{ $product->images->count() }})
-            </span>
-            <span class="text-xs text-slate-400 font-normal">Mark primary image or delete old photos</span>
-        </h3>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            @forelse($product->images as $img)
-                <div class="relative group bg-slate-50 rounded-xl border {{ $img->is_primary ? 'border-blue-500 ring-2 ring-blue-500/20' : 'border-slate-200' }} p-2">
-                    <div class="aspect-square rounded-lg overflow-hidden bg-white mb-2">
-                        <img src="{{ $img->url }}" alt="Product Image" class="w-full h-full object-contain">
-                    </div>
-
-                    <div class="flex items-center justify-between text-xs pt-1">
-                        @if($img->is_primary)
-                            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">
-                                Primary
-                            </span>
-                        @else
-                            <form action="{{ route('products.images.primary', [$product, $img]) }}" method="POST">
-                                @csrf
-                                <button type="submit" class="text-blue-600 hover:underline text-[11px] font-semibold">
-                                    Set Primary
-                                </button>
-                            </form>
-                        @endif
-
-                        <form action="{{ route('products.images.destroy', [$product, $img]) }}" method="POST"
-                            onsubmit="return confirm('Delete this image?');">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="text-red-600 hover:text-red-800 text-[11px]">
-                                Delete
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            @empty
-                <div class="col-span-full text-center py-6 text-slate-400 text-xs">
-                    No images uploaded yet. You can upload below!
-                </div>
-            @endforelse
-        </div>
-    </div>
-
     <!-- Main Update Form -->
-    <form action="{{ route('products.update', $product) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+    <form action="{{ route('products.update', $product) }}" method="POST" class="space-y-6">
         @csrf
         @method('PUT')
 
@@ -206,19 +157,6 @@
                     <textarea name="notes" rows="2"
                         class="w-full text-sm rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 focus:ring-1 focus:ring-blue-600 focus:border-blue-600">{{ old('notes', $product->notes) }}</textarea>
                 </div>
-            </div>
-        </div>
-
-        <!-- Card 5: Upload Additional Images -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
-            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider pb-2 border-b border-slate-100 flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-cyan-600"></span>
-                Upload Additional Photos
-            </h3>
-
-            <div>
-                <input type="file" name="images[]" multiple accept="image/*"
-                    class="block w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 transition cursor-pointer">
             </div>
         </div>
 
