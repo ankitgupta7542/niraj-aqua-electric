@@ -28,7 +28,7 @@
         </div>
 
         <!-- Navigation Links -->
-        <nav class="flex-1 overflow-y-auto px-4 py-4 space-y-1">
+        <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
             <!-- Dashboard -->
             <a href="{{ route('dashboard') }}"
                 class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition {{ request()->routeIs('dashboard') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
@@ -155,51 +155,46 @@
     </aside>
 
     <!-- Main Content Area -->
-    <div class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+    <div class="flex-1 flex flex-col min-w-0 overflow-y-auto overflow-x-hidden">
         <!-- Top Navbar -->
-        <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 sticky top-0 z-30 shadow-xs">
-            <div class="flex items-center gap-3">
-                <button type="button" onclick="toggleSidebar()" class="lg:hidden p-2 text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
-                </button>
-                <div class="hidden sm:block">
-                    <h2 class="text-base font-semibold text-slate-900 leading-tight">{{ $pageHeading ?? ($title ?? 'Dashboard') }}</h2>
-                    @if(isset($pageSubheading))
-                        <p class="text-xs text-slate-500">{{ $pageSubheading }}</p>
-                    @endif
-                </div>
+        <header class="h-16 bg-white border-b border-slate-200 flex items-center gap-3 px-3 sm:px-6 sticky top-0 z-30 shadow-xs">
+            <button type="button" onclick="toggleSidebar()" aria-label="Open menu" class="lg:hidden p-2 -ml-1 text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100 shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+
+            <div class="hidden md:block min-w-0 shrink-0 max-w-xs">
+                <h2 class="text-base font-semibold text-slate-900 leading-tight truncate">{{ $pageHeading ?? ($title ?? 'Dashboard') }}</h2>
             </div>
 
             <!-- Global Quick Search Bar -->
-            <div class="flex items-center gap-4 flex-1 max-w-lg mx-4">
-                <form action="{{ route('products.index') }}" method="GET" class="w-full relative">
-                    <input type="text" name="search"
-                        placeholder="Quick search: bulb, wire, switch, model, SKU..."
-                        value="{{ request('search') }}"
-                        class="w-full pl-9 pr-4 py-1.5 text-xs sm:text-sm bg-slate-100 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition placeholder:text-slate-400">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
-                    </div>
-                </form>
-            </div>
+            <form action="{{ route('products.index') }}" method="GET" class="relative flex-1 min-w-0 md:max-w-md md:ml-auto">
+                <input type="search" name="search"
+                    placeholder="Search product, brand, SKU..."
+                    value="{{ request('search') }}"
+                    class="w-full pl-9 pr-3 py-2 text-sm bg-slate-100 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition placeholder:text-slate-400">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+            </form>
 
             <!-- User quick pill -->
-            <div class="flex items-center gap-2 shrink-0">
-                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium {{ auth()->user()->isAdmin() ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-blue-100 text-blue-800 border border-blue-200' }}">
-                    {{ auth()->user()->role === 'admin' ? 'Owner / Admin' : 'Storekeeper' }}
-                </span>
-            </div>
+            <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium shrink-0 {{ auth()->user()->isAdmin() ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-blue-100 text-blue-800 border border-blue-200' }}">
+                {{ auth()->user()->isAdmin() ? 'Owner / Admin' : 'Storekeeper' }}
+            </span>
         </header>
 
         <!-- Main Body -->
-        <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main class="flex-1 p-3 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+            <!-- Mobile page title -->
+            <h1 class="md:hidden text-lg font-bold text-slate-900 mb-3">{{ $pageHeading ?? ($title ?? 'Dashboard') }}</h1>
+
             <!-- Flash Notifications -->
             @if(session('success'))
-                <div class="mb-6 rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-800 flex items-start gap-3 shadow-xs">
+                <div class="mb-4 sm:mb-6 rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-800 flex items-start gap-3 shadow-xs">
                     <svg class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
                     </svg>
@@ -208,14 +203,14 @@
             @endif
 
             @if($errors->any())
-                <div class="mb-6 rounded-xl bg-red-50 border border-red-200 p-4 text-sm text-red-800 shadow-xs">
+                <div class="mb-4 sm:mb-6 rounded-xl bg-red-50 border border-red-200 p-4 text-sm text-red-800 shadow-xs">
                     <div class="flex items-center gap-2 font-semibold mb-1">
                         <svg class="w-5 h-5 text-red-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
                         </svg>
                         <span>Please fix the following issues:</span>
                     </div>
-                    <ul class="list-disc list-inside space-y-1 text-xs ml-7">
+                    <ul class="list-disc list-inside space-y-1 text-xs sm:ml-7">
                         @foreach($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach

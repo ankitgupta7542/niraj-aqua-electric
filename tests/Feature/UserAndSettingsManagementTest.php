@@ -117,5 +117,31 @@ class UserAndSettingsManagementTest extends TestCase
         ]);
         $response->assertStatus(403);
     }
+
+    public function test_stock_form_is_hidden_from_storekeeper_when_adjustments_are_disabled(): void
+    {
+        Setting::set('allow_storekeeper_adjust_stock', '0');
+
+        $category = \App\Models\Category::create(['name' => 'Tools', 'slug' => 'tools']);
+        $product = \App\Models\Product::create([
+            'category_id' => $category->id,
+            'name' => 'Tester',
+            'sku' => 'TST-02',
+            'purchase_price' => 20,
+            'selling_price' => 40,
+            'minimum_selling_price' => 35,
+            'current_stock' => 10,
+            'low_stock_threshold' => 2,
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($this->storekeeper)->get(route('products.show', $product))
+            ->assertOk()
+            ->assertDontSee('Save Stock Change');
+
+        $this->actingAs($this->admin)->get(route('products.show', $product))
+            ->assertOk()
+            ->assertSee('Save Stock Change');
+    }
 }
 

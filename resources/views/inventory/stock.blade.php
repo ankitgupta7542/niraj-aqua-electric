@@ -1,105 +1,87 @@
 @extends('layouts.app', [
     'title' => 'Stock Levels',
-    'pageHeading' => 'Inventory Stock Levels',
-    'pageSubheading' => 'Current inventory balances, reorder thresholds and live stock adjustments.'
+    'pageHeading' => 'Stock Levels',
 ])
 
 @section('content')
-<div class="space-y-6">
-    <!-- Filter bar -->
-    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
-        <form action="{{ route('inventory.stock') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="relative sm:col-span-1">
-                <input type="text" name="search" value="{{ $search }}"
-                    placeholder="Search product, SKU..."
-                    class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-600 focus:bg-white">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+@php
+    $canAdjust = $isAdmin || $allowStorekeeperAdjust;
+@endphp
+<div class="space-y-4">
+    <!-- Filters -->
+    <form action="{{ route('inventory.stock') }}" method="GET" class="bg-white rounded-xl p-3 sm:p-4 border border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+        <input type="search" name="search" value="{{ $search }}" placeholder="Search product, SKU..."
+            class="col-span-2 w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-600 focus:bg-white">
+
+        <select name="category_id" onchange="this.form.submit()" aria-label="Category"
+            class="w-full text-sm bg-white border border-slate-300 rounded-lg py-2 px-2.5 text-slate-700 focus:ring-1 focus:ring-blue-600">
+            <option value="">All categories</option>
+            @foreach($categories as $cat)
+                <option value="{{ $cat->id }}" @selected($categoryId == $cat->id)>{{ $cat->name }}</option>
+            @endforeach
+        </select>
+
+        <select name="stock_status" onchange="this.form.submit()" aria-label="Stock status"
+            class="w-full text-sm bg-white border border-slate-300 rounded-lg py-2 px-2.5 text-slate-700 focus:ring-1 focus:ring-blue-600">
+            <option value="">All levels</option>
+            <option value="in_stock" @selected($stockStatus === 'in_stock')>In stock</option>
+            <option value="low_stock" @selected($stockStatus === 'low_stock')>Low stock</option>
+            <option value="out_of_stock" @selected($stockStatus === 'out_of_stock')>Out of stock</option>
+        </select>
+    </form>
+
+    @if(! $canAdjust)
+        <p class="text-xs text-slate-500 bg-slate-100 rounded-lg px-3 py-2">Stock changes by staff are turned off by the owner.</p>
+    @endif
+
+    <!-- Stock list -->
+    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div class="hidden md:grid grid-cols-12 gap-3 px-4 py-2.5 bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            <div class="col-span-6">Product</div>
+            <div class="col-span-2 text-center">Stock</div>
+            <div class="col-span-2 text-center">Alert at</div>
+            <div class="col-span-2 text-right">Action</div>
+        </div>
+
+        <div class="divide-y divide-slate-100">
+            @forelse($products as $product)
+                <div class="px-4 py-3 grid grid-cols-12 gap-x-3 gap-y-2 items-center">
+                    <div class="col-span-8 md:col-span-6 min-w-0">
+                        <a href="{{ route('products.show', $product) }}" class="font-semibold text-sm text-slate-900 hover:text-blue-600 leading-snug">
+                            {{ $product->name }}
+                        </a>
+                        <p class="text-xs text-slate-500 truncate">{{ $product->category->name ?? 'General' }} · <span class="font-mono">{{ $product->sku }}</span></p>
+                    </div>
+
+                    <div class="col-span-4 md:col-span-2 text-right md:text-center">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border whitespace-nowrap {{ $product->stock_badge_color }}">
+                            {{ $product->current_stock }} pcs
+                        </span>
+                        <span class="block text-[11px] text-slate-400 md:hidden mt-0.5">alert at {{ $product->low_stock_threshold }}</span>
+                    </div>
+
+                    <div class="hidden md:block md:col-span-2 text-center text-sm text-slate-500 font-mono">
+                        {{ $product->low_stock_threshold }}
+                    </div>
+
+                    <div class="col-span-12 md:col-span-2 md:text-right">
+                        @if($canAdjust)
+                            <button type="button"
+                                onclick="openAdjustModal({{ $product->id }}, @js($product->name), {{ $product->current_stock }})"
+                                class="w-full md:w-auto px-3 py-2 md:py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg text-sm md:text-xs font-semibold transition">
+                                Update Stock
+                            </button>
+                        @else
+                            <a href="{{ route('products.show', $product) }}"
+                                class="block md:inline-block text-center px-3 py-2 md:py-1.5 bg-slate-100 text-slate-700 rounded-lg text-sm md:text-xs font-medium">
+                                View
+                            </a>
+                        @endif
+                    </div>
                 </div>
-            </div>
-
-            <div>
-                <select name="category_id" onchange="this.form.submit()"
-                    class="w-full text-sm bg-white border border-slate-300 rounded-lg py-2 px-3 text-slate-700 focus:ring-1 focus:ring-blue-600">
-                    <option value="">All Categories</option>
-                    @foreach($categories as $cat)
-                        <option value="{{ $cat->id }}" {{ $categoryId == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div>
-                <select name="stock_status" onchange="this.form.submit()"
-                    class="w-full text-sm bg-white border border-slate-300 rounded-lg py-2 px-3 text-slate-700 focus:ring-1 focus:ring-blue-600">
-                    <option value="">All Stock Levels</option>
-                    <option value="in_stock" {{ $stockStatus === 'in_stock' ? 'selected' : '' }}>In Stock Only</option>
-                    <option value="low_stock" {{ $stockStatus === 'low_stock' ? 'selected' : '' }}>Low Stock Alerts</option>
-                    <option value="out_of_stock" {{ $stockStatus === 'out_of_stock' ? 'selected' : '' }}>Out of Stock</option>
-                </select>
-            </div>
-        </form>
-    </div>
-
-    <!-- Stock Table -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm border-collapse">
-                <thead>
-                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px] font-bold">
-                        <th class="py-3 px-4">Product</th>
-                        <th class="py-3 px-4">Category</th>
-                        <th class="py-3 px-4 text-center">Current Stock</th>
-                        <th class="py-3 px-4 text-center">Alert Threshold</th>
-                        <th class="py-3 px-4 text-center">Status</th>
-                        <th class="py-3 px-4 text-right">Quick Stock Action</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    @forelse($products as $product)
-                        <tr class="hover:bg-slate-50 transition">
-                            <td class="py-3 px-4 max-w-xs">
-                                <a href="{{ route('products.show', $product) }}" class="font-bold text-slate-900 hover:text-blue-600 block">
-                                    {{ $product->name }}
-                                </a>
-                                <span class="text-xs text-slate-500 font-mono">SKU: {{ $product->sku }}</span>
-                            </td>
-                            <td class="py-3 px-4 text-xs text-slate-600">
-                                {{ $product->category->name ?? 'General' }}
-                            </td>
-                            <td class="py-3 px-4 text-center font-mono font-extrabold text-base text-slate-900">
-                                {{ $product->current_stock }} pcs
-                            </td>
-                            <td class="py-3 px-4 text-center font-mono text-xs text-slate-500">
-                                {{ $product->low_stock_threshold }} pcs
-                            </td>
-                            <td class="py-3 px-4 text-center">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border {{ $product->stock_badge_color }}">
-                                    {{ $product->stock_status_label }}
-                                </span>
-                            </td>
-                            <td class="py-3 px-4 text-right whitespace-nowrap">
-                                @if($isAdmin || $allowStorekeeperAdjust)
-                                    <button type="button" onclick="openAdjustModal({{ $product->id }}, '{{ addslashes($product->name) }}', {{ $product->current_stock }})"
-                                        class="px-3 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg text-xs font-semibold transition">
-                                        Adjust Stock
-                                    </button>
-                                @else
-                                    <a href="{{ route('products.show', $product) }}"
-                                        class="px-3 py-1.5 bg-slate-100 text-slate-700 rounded-lg text-xs font-medium">
-                                        View
-                                    </a>
-                                @endif
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="py-12 text-center text-slate-400 text-xs">
-                                No products found matching your filters.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+            @empty
+                <p class="py-12 text-center text-slate-400 text-sm">No products match these filters.</p>
+            @endforelse
         </div>
     </div>
 
@@ -108,73 +90,77 @@
     </div>
 </div>
 
-<!-- Stock Adjustment Modal -->
-<div id="adjust-modal" class="fixed inset-0 z-50 bg-slate-900/60 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 border border-slate-200">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h3 class="text-base font-bold text-slate-900">Adjust Stock</h3>
-            <button type="button" onclick="closeAdjustModal()" class="text-slate-400 hover:text-slate-600">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
+@if($canAdjust)
+    <!-- Stock Update Modal -->
+    <div id="adjust-modal" class="fixed inset-0 z-50 bg-slate-900/60 hidden items-end sm:items-center justify-center sm:p-4" onclick="if (event.target === this) closeAdjustModal()">
+        <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <h3 class="text-base font-bold text-slate-900">Update Stock</h3>
+                    <p id="modal-product-name" class="text-sm text-slate-700 mt-0.5 break-words"></p>
+                    <p class="text-xs text-slate-500">Current: <span id="modal-current-stock" class="font-bold font-mono"></span> pcs</p>
+                </div>
+                <button type="button" onclick="closeAdjustModal()" aria-label="Close" class="p-1 text-slate-400 hover:text-slate-600 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <form action="{{ route('inventory.stock.adjust') }}" method="POST" class="space-y-3">
+                @csrf
+                <input type="hidden" name="product_id" id="modal-product-id">
+
+                <div>
+                    <label for="modal-type" class="block text-xs font-semibold text-slate-700 mb-1">Action</label>
+                    <select id="modal-type" name="type" required
+                        class="w-full text-sm rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 focus:ring-1 focus:ring-blue-600">
+                        <option value="Stock Added">Add stock (+)</option>
+                        <option value="Stock Removed">Remove stock (−)</option>
+                        <option value="Manual Adjustment">Set exact count (=)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="modal-quantity" class="block text-xs font-semibold text-slate-700 mb-1">Quantity</label>
+                    <input id="modal-quantity" type="number" inputmode="numeric" name="quantity" min="0" required placeholder="Units"
+                        class="w-full text-sm rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 focus:ring-1 focus:ring-blue-600">
+                </div>
+
+                <div>
+                    <label for="modal-reason" class="block text-xs font-semibold text-slate-700 mb-1">Reason</label>
+                    <input id="modal-reason" type="text" name="reason" required maxlength="255" placeholder="e.g. New delivery, Sold, Damaged"
+                        class="w-full text-sm rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 focus:ring-1 focus:ring-blue-600">
+                </div>
+
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeAdjustModal()"
+                        class="flex-1 sm:flex-none px-4 py-2.5 border border-slate-300 text-slate-700 rounded-lg text-sm hover:bg-slate-50">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="flex-1 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold">
+                        Save
+                    </button>
+                </div>
+            </form>
         </div>
-
-        <form action="{{ route('inventory.stock.adjust') }}" method="POST" class="space-y-4">
-            @csrf
-            <input type="hidden" name="product_id" id="modal-product-id">
-
-            <div>
-                <span class="text-xs text-slate-500 block">Product</span>
-                <p id="modal-product-name" class="text-sm font-bold text-slate-900"></p>
-                <p class="text-xs text-slate-600 mt-0.5">Current Stock: <span id="modal-current-stock" class="font-bold font-mono"></span> pcs</p>
-            </div>
-
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Adjustment Action <span class="text-red-500">*</span></label>
-                <select name="type" required
-                    class="w-full text-sm rounded-lg border border-slate-300 px-3 py-2 text-slate-900 focus:ring-1 focus:ring-blue-600">
-                    <option value="Stock Added">Add Stock (+)</option>
-                    <option value="Stock Removed">Remove Stock (-)</option>
-                    <option value="Manual Adjustment">Set New Exact Balance (=)</option>
-                </select>
-            </div>
-
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Quantity <span class="text-red-500">*</span></label>
-                <input type="number" name="quantity" min="1" required placeholder="Units"
-                    class="w-full text-sm rounded-lg border border-slate-300 px-3 py-2 text-slate-900 focus:ring-1 focus:ring-blue-600">
-            </div>
-
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Reason / Note <span class="text-red-500">*</span></label>
-                <input type="text" name="reason" required placeholder="e.g. Stock shipment received, Retail sale, Breakage"
-                    class="w-full text-sm rounded-lg border border-slate-300 px-3 py-2 text-slate-900 focus:ring-1 focus:ring-blue-600">
-            </div>
-
-            <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-                <button type="button" onclick="closeAdjustModal()"
-                    class="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg text-sm hover:bg-slate-50">
-                    Cancel
-                </button>
-                <button type="submit"
-                    class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold shadow-sm">
-                    Confirm Stock Update
-                </button>
-            </div>
-        </form>
     </div>
-</div>
 
-<script>
-    function openAdjustModal(id, name, stock) {
-        document.getElementById('modal-product-id').value = id;
-        document.getElementById('modal-product-name').textContent = name;
-        document.getElementById('modal-current-stock').textContent = stock;
-        document.getElementById('adjust-modal').classList.remove('hidden');
-    }
+    <script>
+        function openAdjustModal(id, name, stock) {
+            document.getElementById('modal-product-id').value = id;
+            document.getElementById('modal-product-name').textContent = name;
+            document.getElementById('modal-current-stock').textContent = stock;
+            const modal = document.getElementById('adjust-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('modal-quantity').focus();
+        }
 
-    function closeAdjustModal() {
-        document.getElementById('adjust-modal').classList.add('hidden');
-    }
-</script>
+        function closeAdjustModal() {
+            const modal = document.getElementById('adjust-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    </script>
+@endif
 @endsection
-

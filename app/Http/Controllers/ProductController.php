@@ -146,8 +146,9 @@ class ProductController extends Controller
 
         $product->load(['category', 'stockHistories.user']);
         $currencySymbol = Setting::get('currency_symbol', '₹');
+        $canAdjustStock = $isAdmin || Setting::get('allow_storekeeper_adjust_stock', '1') === '1';
 
-        return view('products.show', compact('product', 'isAdmin', 'currencySymbol'));
+        return view('products.show', compact('product', 'isAdmin', 'currencySymbol', 'canAdjustStock'));
     }
 
     public function edit(Product $product): View

@@ -1,12 +1,11 @@
 @extends('layouts.app', [
     'title' => 'Store Settings',
     'pageHeading' => 'Store Configuration & Preferences',
-    'pageSubheading' => 'Update store details, currency formatting and inventory rules.'
 ])
 
 @section('content')
 <div class="max-w-2xl mx-auto space-y-6">
-    <form action="{{ route('settings.update') }}" method="POST" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+    <form action="{{ route('settings.update') }}" method="POST" class="bg-white rounded-xl border border-slate-200 p-4 sm:p-8 space-y-6">
         @csrf
         @method('PUT')
 

@@ -1,7 +1,6 @@
 @extends('layouts.app', [
     'title' => 'Edit ' . $product->name,
     'pageHeading' => 'Edit Product',
-    'pageSubheading' => 'Update product details, prices and stock.'
 ])
 
 @section('content')
@@ -19,7 +18,7 @@
         @method('PUT')
 
         <!-- Card 1: Basic Information -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 space-y-4">
             <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider pb-2 border-b border-slate-100 flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-blue-600"></span>
                 Basic Product Information
@@ -74,7 +73,7 @@
         </div>
 
         <!-- Card 2: Pricing -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 space-y-4">
             <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider pb-2 border-b border-slate-100 flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
                 Pricing Structure
@@ -111,7 +110,7 @@
         </div>
 
         <!-- Card 3: Stock -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 space-y-4">
             <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider pb-2 border-b border-slate-100 flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
                 Stock & Thresholds
@@ -133,7 +132,7 @@
         </div>
 
         <!-- Card 4: Description -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 space-y-4">
             <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider pb-2 border-b border-slate-100 flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-slate-600"></span>
                 Descriptions & Notes

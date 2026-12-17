@@ -1,7 +1,6 @@
 @extends('layouts.app', [
     'title' => 'Edit Staff Member',
     'pageHeading' => 'Edit Staff Member',
-    'pageSubheading' => 'Update credentials, role or activation status.'
 ])
 
 @section('content')
@@ -13,7 +12,7 @@
         </a>
     </div>
 
-    <form action="{{ route('users.update', $user) }}" method="POST" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+    <form action="{{ route('users.update', $user) }}" method="POST" class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 space-y-4">
         @csrf
         @method('PUT')
 

@@ -1,7 +1,6 @@
 @extends('layouts.app', [
     'title' => 'Add Staff Member',
     'pageHeading' => 'Add Staff Member',
-    'pageSubheading' => 'Create a storekeeper or administrator login account.'
 ])
 
 @section('content')
@@ -13,7 +12,7 @@
         </a>
     </div>
 
-    <form action="{{ route('users.store') }}" method="POST" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+    <form action="{{ route('users.store') }}" method="POST" class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 space-y-4">
         @csrf
 
         <div>
