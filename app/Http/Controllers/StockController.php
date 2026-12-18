@@ -145,7 +145,13 @@ class StockController extends Controller
         $fromDate = $request->query('from_date');
         $toDate = $request->query('to_date');
 
+        $request->validate([
+            'from_date' => ['nullable', 'date'],
+            'to_date' => ['nullable', 'date'],
+        ]);
+
         $query = StockHistory::with(['product.category', 'user'])
+            ->when(! $isAdmin, fn ($q) => $q->whereHas('product', fn ($product) => $product->active()))
             ->when($productId, fn ($q) => $q->where('product_id', $productId))
             ->when($userId, fn ($q) => $q->where('user_id', $userId))
             ->when($type, fn ($q) => $q->where('type', $type))
@@ -155,7 +161,7 @@ class StockController extends Controller
 
         $histories = $query->paginate(20)->withQueryString();
 
-        $products = Product::orderBy('name')->get(['id', 'name', 'sku']);
+        $products = Product::when(! $isAdmin, fn ($q) => $q->active())->orderBy('name')->get(['id', 'name', 'sku']);
         $users = User::orderBy('name')->get(['id', 'name', 'role']);
 
         return view('inventory.history', compact(

@@ -47,6 +47,7 @@ class DashboardController extends Controller
 
         // Recent stock activities
         $recentStockChanges = StockHistory::with(['product', 'user'])
+            ->when(! $isAdmin, fn ($q) => $q->whereHas('product', fn ($product) => $product->active()))
             ->latest()
             ->take(6)
             ->get();

@@ -39,7 +39,7 @@
         <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Password <span class="text-red-500">*</span></label>
             <input type="password" name="password" required
-                placeholder="Minimum 6 characters"
+                placeholder="Minimum 8 characters" minlength="8"
                 class="w-full text-sm rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 focus:ring-1 focus:ring-blue-600 focus:border-blue-600">
         </div>
 

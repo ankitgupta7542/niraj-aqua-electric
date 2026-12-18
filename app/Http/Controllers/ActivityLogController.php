@@ -18,12 +18,17 @@ class ActivityLogController extends Controller
         $fromDate = $request->query('from_date');
         $toDate = $request->query('to_date');
 
+        $request->validate([
+            'from_date' => ['nullable', 'date'],
+            'to_date' => ['nullable', 'date'],
+        ]);
+
         $logs = ActivityLog::with('user')
-            ->when($search, fn($q) => $q->where('description', 'like', "%{$search}%"))
-            ->when($userId, fn($q) => $q->where('user_id', $userId))
-            ->when($action, fn($q) => $q->where('action', $action))
-            ->when($fromDate, fn($q) => $q->whereDate('created_at', '>=', Carbon::parse($fromDate)))
-            ->when($toDate, fn($q) => $q->whereDate('created_at', '<=', Carbon::parse($toDate)))
+            ->when($search, fn ($q) => $q->where('description', 'like', "%{$search}%"))
+            ->when($userId, fn ($q) => $q->where('user_id', $userId))
+            ->when($action, fn ($q) => $q->where('action', $action))
+            ->when($fromDate, fn ($q) => $q->whereDate('created_at', '>=', Carbon::parse($fromDate)))
+            ->when($toDate, fn ($q) => $q->whereDate('created_at', '<=', Carbon::parse($toDate)))
             ->latest()
             ->paginate(20)
             ->withQueryString();
@@ -34,4 +39,3 @@ class ActivityLogController extends Controller
         return view('activity_logs.index', compact('logs', 'users', 'actions', 'search', 'userId', 'action', 'fromDate', 'toDate'));
     }
 }
-

@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Middleware\AddSecurityHeaders;
+use App\Http\Middleware\EnsureActiveUser;
+use App\Http\Middleware\EnsureAdmin;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,11 +15,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Render (and similar hosts) terminate HTTPS at a proxy; trust it so URLs and secure cookies use https.
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
-            'admin' => \App\Http\Middleware\EnsureAdmin::class,
-            'active' => \App\Http\Middleware\EnsureActiveUser::class,
+            'admin' => EnsureAdmin::class,
+            'active' => EnsureActiveUser::class,
         ]);
-        $middleware->appendToGroup('web', \App\Http\Middleware\EnsureActiveUser::class);
+        $middleware->web(append: [
+            AddSecurityHeaders::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
