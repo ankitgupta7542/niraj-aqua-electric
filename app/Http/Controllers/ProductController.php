@@ -144,7 +144,8 @@ class ProductController extends Controller
             abort(404, 'Product not found.');
         }
 
-        $product->load(['category', 'stockHistories.user']);
+        $product->load(['category', 'stockHistories' => fn ($histories) => $histories->with('user')->limit(10)])
+            ->loadCount('stockHistories');
         $currencySymbol = Setting::get('currency_symbol', '₹');
         $canAdjustStock = $isAdmin || Setting::get('allow_storekeeper_adjust_stock', '1') === '1';
 

@@ -158,29 +158,14 @@
     <!-- Main Content Area -->
     <div class="flex-1 flex flex-col min-w-0 overflow-y-auto overflow-x-hidden">
         <!-- Top Navbar -->
-        <header class="h-16 bg-white border-b border-slate-200 flex items-center gap-3 px-3 sm:px-6 sticky top-0 z-30 shadow-xs">
+        <header class="h-16 shrink-0 bg-white border-b border-slate-200 flex items-center gap-3 px-3 sm:px-6 sticky top-0 z-30 shadow-xs">
             <button type="button" onclick="toggleSidebar()" aria-label="Open menu" class="lg:hidden p-2 -ml-1 text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100 shrink-0">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
             </button>
 
-            <div class="hidden md:block min-w-0 shrink-0 max-w-xs">
-                <h2 class="text-base font-semibold text-slate-900 leading-tight truncate">{{ $pageHeading ?? ($title ?? 'Dashboard') }}</h2>
-            </div>
-
-            <!-- Global Quick Search Bar -->
-            <form action="{{ route('products.index') }}" method="GET" class="relative flex-1 min-w-0 md:max-w-md md:ml-auto">
-                <input type="search" name="search"
-                    placeholder="Search product, brand, SKU..."
-                    value="{{ request('search') }}"
-                    class="w-full pl-9 pr-3 py-2 text-sm bg-slate-100 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition placeholder:text-slate-400">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-                </div>
-            </form>
+            <h1 class="flex-1 min-w-0 text-base sm:text-lg font-semibold text-slate-900 leading-tight truncate">{{ $pageHeading ?? ($title ?? 'Dashboard') }}</h1>
 
             <!-- User quick pill -->
             <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium shrink-0 {{ auth()->user()->isAdmin() ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-blue-100 text-blue-800 border border-blue-200' }}">
@@ -190,9 +175,6 @@
 
         <!-- Main Body -->
         <main class="flex-1 p-3 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
-            <!-- Mobile page title -->
-            <h1 class="md:hidden text-lg font-bold text-slate-900 mb-3">{{ $pageHeading ?? ($title ?? 'Dashboard') }}</h1>
-
             <!-- Flash Notifications -->
             @if(session('success'))
                 <div class="mb-4 sm:mb-6 rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-800 flex items-start gap-3 shadow-xs">

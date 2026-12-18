@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\StockHistory;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -231,5 +232,39 @@ class ProductManagementTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Discontinued Range');
+    }
+
+    public function test_product_page_shows_latest_ten_stock_changes_and_links_to_the_rest(): void
+    {
+        $product = Product::create([
+            'category_id' => $this->category->id,
+            'name' => 'Busy Cable',
+            'sku' => 'WIR-BUSY',
+            'purchase_price' => 10,
+            'selling_price' => 20,
+            'minimum_selling_price' => 15,
+            'current_stock' => 12,
+            'low_stock_threshold' => 1,
+            'status' => 'active',
+        ]);
+
+        foreach (range(1, 12) as $entry) {
+            StockHistory::create([
+                'product_id' => $product->id,
+                'user_id' => $this->admin->id,
+                'previous_quantity' => $entry - 1,
+                'quantity_changed' => 1,
+                'new_quantity' => $entry,
+                'type' => 'Stock Added',
+                'reason' => "Delivery number {$entry}",
+            ])->forceFill(['created_at' => now()->subMinutes(100 - $entry)])->save();
+        }
+
+        $this->actingAs($this->admin)->get(route('products.show', $product))
+            ->assertOk()
+            ->assertSee('12 entries')
+            ->assertSee('Delivery number 12')
+            ->assertDontSee('Delivery number 2<', false)
+            ->assertSee(route('inventory.history', ['product_id' => $product->id]));
     }
 }

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\ActivityLog;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Setting;
@@ -207,5 +208,17 @@ class UserAndSettingsManagementTest extends TestCase
         $this->actingAs($this->admin)->get(route('users.edit', $this->storekeeper))
             ->assertSee('Change Password')
             ->assertSee(route('users.password.update', $this->storekeeper));
+    }
+
+    public function test_activity_log_can_be_filtered_up_to_a_date(): void
+    {
+        ActivityLog::create(['user_id' => $this->admin->id, 'action' => 'user_login', 'description' => 'Old login entry'])
+            ->forceFill(['created_at' => now()->subDays(10)])->save();
+        ActivityLog::create(['user_id' => $this->admin->id, 'action' => 'user_login', 'description' => 'Fresh login entry']);
+
+        $this->actingAs($this->admin)->get(route('activity-logs.index', ['to_date' => now()->subDays(5)->toDateString()]))
+            ->assertOk()
+            ->assertSee('Old login entry')
+            ->assertDontSee('Fresh login entry');
     }
 }

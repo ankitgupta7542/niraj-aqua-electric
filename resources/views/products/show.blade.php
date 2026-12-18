@@ -120,7 +120,7 @@
             <section class="bg-white rounded-xl border border-slate-200 overflow-hidden">
                 <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                     <h3 class="text-sm font-bold text-slate-900">Stock History</h3>
-                    <span class="text-xs text-slate-500">{{ $product->stockHistories->count() }} entries</span>
+                    <span class="text-xs text-slate-500">{{ $product->stock_histories_count }} {{ Str::plural('entry', $product->stock_histories_count) }}</span>
                 </div>
                 <div class="divide-y divide-slate-100">
                     @forelse($product->stockHistories as $history)
@@ -147,6 +147,12 @@
                         <p class="p-6 text-center text-slate-400 text-sm">No stock changes recorded yet.</p>
                     @endforelse
                 </div>
+                @if($product->stock_histories_count > $product->stockHistories->count())
+                    <a href="{{ route('inventory.history', ['product_id' => $product->id]) }}"
+                        class="block px-4 py-3 border-t border-slate-100 text-center text-sm font-semibold text-blue-600 hover:bg-slate-50">
+                        View all {{ $product->stock_histories_count }} entries
+                    </a>
+                @endif
             </section>
         </div>
 

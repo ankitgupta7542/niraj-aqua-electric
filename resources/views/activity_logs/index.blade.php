@@ -7,7 +7,7 @@
 <div class="space-y-4">
     <!-- Filters -->
     <div class="bg-white rounded-xl p-3 sm:p-4 border border-slate-200">
-        <form action="{{ route('activity-logs.index') }}" method="GET" class="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3 text-sm">
+        <form action="{{ route('activity-logs.index') }}" method="GET" class="grid grid-cols-2 md:grid-cols-5 gap-2 sm:gap-3 text-sm">
             <div class="col-span-2 md:col-span-1">
                 <label for="log-search" class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Search</label>
                 <input id="log-search" type="search" name="search" value="{{ $search }}" placeholder="Search description..."
@@ -36,14 +36,20 @@
                 </select>
             </div>
 
-            <div class="col-span-2 md:col-span-1">
+            <div>
                 <label for="log-from" class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">From date</label>
                 <input id="log-from" type="date" name="from_date" value="{{ $fromDate }}" onchange="this.form.submit()"
                     class="w-full bg-white border border-slate-300 rounded-lg py-2 px-2.5 text-slate-800 focus:ring-1 focus:ring-blue-600">
             </div>
+
+            <div>
+                <label for="log-to" class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">To date</label>
+                <input id="log-to" type="date" name="to_date" value="{{ $toDate }}" onchange="this.form.submit()"
+                    class="w-full bg-white border border-slate-300 rounded-lg py-2 px-2.5 text-slate-800 focus:ring-1 focus:ring-blue-600">
+            </div>
         </form>
 
-        @if($search || $userId || $action || $fromDate)
+        @if($search || $userId || $action || $fromDate || $toDate)
             <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
                 <span class="text-slate-500">Filtered log</span>
                 <a href="{{ route('activity-logs.index') }}" class="text-blue-600 hover:underline font-semibold">Clear all</a>
