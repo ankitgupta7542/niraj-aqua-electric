@@ -31,6 +31,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/inventory/stock/adjust', [StockController::class, 'adjust'])->name('inventory.stock.adjust');
     Route::get('/inventory/history', [StockController::class, 'history'])->name('inventory.history');
 
+    // Categories list (read-only for staff, managed by admin)
+    Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+
     // Admin-Only Product Creation & Management (Must come before {product} wildcard)
     Route::middleware('admin')->group(function () {
         Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
@@ -40,10 +43,11 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
 
         // Categories Management
-        Route::resource('categories', CategoryController::class)->except('show');
+        Route::resource('categories', CategoryController::class)->except(['index', 'show']);
 
         // Users Management
         Route::resource('users', UserController::class)->except('show');
+        Route::put('/users/{user}/password', [UserController::class, 'updatePassword'])->name('users.password.update');
 
         // Audit Logs
         Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');

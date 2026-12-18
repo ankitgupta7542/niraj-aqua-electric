@@ -149,7 +149,7 @@ class AcceptanceCriteriaWorkflowTest extends TestCase
 
         // Storekeeper CANNOT access restricted URLs directly
         $this->actingAs($storekeeper)->get(route('products.create'))->assertStatus(403);
-        $this->actingAs($storekeeper)->get(route('categories.index'))->assertStatus(403);
+        $this->actingAs($storekeeper)->get(route('categories.index'))->assertOk()->assertDontSee('Add Category');
         $this->actingAs($storekeeper)->get(route('categories.create'))->assertStatus(403);
         $this->actingAs($storekeeper)->get(route('users.index'))->assertStatus(403);
         $this->actingAs($storekeeper)->get(route('settings.index'))->assertStatus(403);

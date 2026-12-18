@@ -2,9 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
+use App\Models\Product;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -13,6 +16,7 @@ class UserAndSettingsManagementTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private User $storekeeper;
 
     protected function setUp(): void
@@ -30,6 +34,7 @@ class UserAndSettingsManagementTest extends TestCase
             'email' => 'suresh@store.com',
             'phone' => '9812345678',
             'password' => 'secret123',
+            'password_confirmation' => 'secret123',
             'role' => 'storekeeper',
             'status' => 'active',
         ]);
@@ -83,8 +88,8 @@ class UserAndSettingsManagementTest extends TestCase
     {
         Setting::set('allow_storekeeper_adjust_stock', '1');
 
-        $category = \App\Models\Category::create(['name' => 'Tools', 'slug' => 'tools']);
-        $product = \App\Models\Product::create([
+        $category = Category::create(['name' => 'Tools', 'slug' => 'tools']);
+        $product = Product::create([
             'category_id' => $category->id,
             'name' => 'Tester',
             'sku' => 'TST-01',
@@ -122,8 +127,8 @@ class UserAndSettingsManagementTest extends TestCase
     {
         Setting::set('allow_storekeeper_adjust_stock', '0');
 
-        $category = \App\Models\Category::create(['name' => 'Tools', 'slug' => 'tools']);
-        $product = \App\Models\Product::create([
+        $category = Category::create(['name' => 'Tools', 'slug' => 'tools']);
+        $product = Product::create([
             'category_id' => $category->id,
             'name' => 'Tester',
             'sku' => 'TST-02',
@@ -143,5 +148,64 @@ class UserAndSettingsManagementTest extends TestCase
             ->assertOk()
             ->assertSee('Save Stock Change');
     }
-}
 
+    public function test_admin_can_change_a_staff_password(): void
+    {
+        DB::table('sessions')->insert([
+            'id' => 'storekeeper-phone-session',
+            'user_id' => $this->storekeeper->id,
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'phone',
+            'payload' => '',
+            'last_activity' => now()->timestamp,
+        ]);
+        config(['session.driver' => 'database']);
+        $oldRememberToken = $this->storekeeper->remember_token;
+
+        $this->actingAs($this->admin)->put(route('users.password.update', $this->storekeeper), [
+            'password' => 'new-secret-123',
+            'password_confirmation' => 'new-secret-123',
+        ])->assertRedirect(route('users.index'))->assertSessionHas('success');
+
+        $this->storekeeper->refresh();
+        $this->assertTrue(Hash::check('new-secret-123', $this->storekeeper->password));
+        $this->assertNotSame($oldRememberToken, $this->storekeeper->remember_token);
+        $this->assertDatabaseMissing('sessions', ['id' => 'storekeeper-phone-session']);
+        $this->assertDatabaseHas('activity_logs', ['action' => 'user_password_changed', 'entity_id' => $this->storekeeper->id]);
+    }
+
+    public function test_password_change_requires_matching_confirmation(): void
+    {
+        $this->actingAs($this->admin)->put(route('users.password.update', $this->storekeeper), [
+            'password' => 'new-secret-123',
+            'password_confirmation' => 'something-else',
+        ])->assertSessionHasErrors('password');
+
+        $this->assertTrue(Hash::check('password', $this->storekeeper->refresh()->password));
+    }
+
+    public function test_profile_update_does_not_change_the_password(): void
+    {
+        $this->actingAs($this->admin)->put(route('users.update', $this->storekeeper), [
+            'name' => 'Renamed Staff',
+            'email' => $this->storekeeper->email,
+            'password' => 'sneaky-new-password',
+            'role' => 'storekeeper',
+            'status' => 'active',
+        ])->assertRedirect(route('users.index'));
+
+        $this->storekeeper->refresh();
+        $this->assertSame('Renamed Staff', $this->storekeeper->name);
+        $this->assertTrue(Hash::check('password', $this->storekeeper->password));
+    }
+
+    public function test_password_fields_have_a_show_password_button(): void
+    {
+        $this->get(route('login'))->assertOk()->assertSee('data-password-toggle', false);
+
+        $this->actingAs($this->admin)->get(route('users.create'))->assertSee('data-password-toggle', false);
+        $this->actingAs($this->admin)->get(route('users.edit', $this->storekeeper))
+            ->assertSee('Change Password')
+            ->assertSee(route('users.password.update', $this->storekeeper));
+    }
+}

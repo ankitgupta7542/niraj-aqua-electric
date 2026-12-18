@@ -117,4 +117,38 @@ class CategoryManagementTest extends TestCase
 
         $this->actingAs($this->admin)->get("/categories/{$category->id}")->assertMethodNotAllowed();
     }
+
+    public function test_storekeeper_can_browse_active_categories_read_only(): void
+    {
+        $fans = Category::create(['name' => 'Fans', 'slug' => 'fans', 'status' => 'active']);
+        Category::create(['name' => 'Retired Gadgets', 'slug' => 'retired-gadgets', 'status' => 'inactive']);
+
+        foreach (['active' => 'FAN-01', 'inactive' => 'FAN-02'] as $status => $sku) {
+            Product::create([
+                'category_id' => $fans->id,
+                'name' => "Fan {$sku}",
+                'sku' => $sku,
+                'purchase_price' => 1000,
+                'selling_price' => 1500,
+                'minimum_selling_price' => 1400,
+                'current_stock' => 4,
+                'low_stock_threshold' => 1,
+                'status' => $status,
+            ]);
+        }
+
+        $this->actingAs($this->storekeeper)->get(route('categories.index'))
+            ->assertOk()
+            ->assertSee('Fans')
+            ->assertSee('1 products')
+            ->assertSee(route('products.index', ['category_id' => $fans->id]))
+            ->assertDontSee('Retired Gadgets')
+            ->assertDontSee('Add Category')
+            ->assertDontSee(route('categories.edit', $fans));
+
+        $this->actingAs($this->admin)->get(route('categories.index'))
+            ->assertSee('Retired Gadgets')
+            ->assertSee('2 products')
+            ->assertSee('Add Category');
+    }
 }

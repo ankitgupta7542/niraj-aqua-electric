@@ -38,9 +38,16 @@
 
         <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Password <span class="text-red-500">*</span></label>
-            <input type="password" name="password" required
+            <x-password-input name="password" required autocomplete="new-password"
                 placeholder="Minimum 8 characters" minlength="8"
-                class="w-full text-sm rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 focus:ring-1 focus:ring-blue-600 focus:border-blue-600">
+                class="w-full text-sm rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 focus:ring-1 focus:ring-blue-600 focus:border-blue-600" />
+        </div>
+
+        <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Confirm Password <span class="text-red-500">*</span></label>
+            <x-password-input name="password_confirmation" required autocomplete="new-password"
+                placeholder="Type the same password again" minlength="8"
+                class="w-full text-sm rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 focus:ring-1 focus:ring-blue-600 focus:border-blue-600" />
         </div>
 
         <div class="grid grid-cols-2 gap-4">

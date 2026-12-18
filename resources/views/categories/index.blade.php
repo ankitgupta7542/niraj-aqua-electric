@@ -12,18 +12,20 @@
             <button type="submit" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-sm font-semibold shrink-0">Search</button>
         </form>
 
+        @if($isAdmin)
         <a href="{{ route('categories.create') }}"
             class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-sm transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
             Add Category
         </a>
+        @endif
     </div>
 
     <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div class="hidden md:grid grid-cols-12 gap-3 px-4 py-2.5 bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
             <div class="col-span-5">Category</div>
             <div class="col-span-2 text-center">Products</div>
-            <div class="col-span-2 text-center">Status</div>
+            <div class="col-span-2 text-center">@if($isAdmin) Status @endif</div>
             <div class="col-span-3 text-right">Actions</div>
         </div>
 
@@ -38,18 +40,22 @@
                     </div>
 
                     <div class="col-span-3 md:col-span-2 md:order-none text-right md:text-center">
+                        @if($isAdmin)
                         <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium {{ $category->status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600' }} md:hidden">
                             {{ ucfirst($category->status) }}
                         </span>
+                        @endif
                         <a href="{{ route('products.index', ['category_id' => $category->id]) }}" class="hidden md:inline text-sm font-semibold text-blue-600 hover:underline">
                             {{ $category->products_count }}
                         </a>
                     </div>
 
                     <div class="hidden md:block md:col-span-2 text-center">
+                        @if($isAdmin)
                         <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium {{ $category->status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600' }}">
                             {{ ucfirst($category->status) }}
                         </span>
+                        @endif
                     </div>
 
                     <div class="col-span-12 md:col-span-3 flex items-center gap-2 md:justify-end">
@@ -57,6 +63,7 @@
                             class="md:hidden flex-1 text-center px-3 py-2 bg-blue-50 text-blue-700 rounded-lg text-sm font-medium">
                             {{ $category->products_count }} products
                         </a>
+                        @if($isAdmin)
                         <a href="{{ route('categories.edit', $category) }}"
                             class="flex-1 md:flex-none text-center px-3 py-2 md:py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg md:rounded-md text-sm md:text-xs font-medium">
                             Edit
@@ -70,6 +77,12 @@
                                 Delete
                             </button>
                         </form>
+                        @else
+                        <a href="{{ route('products.index', ['category_id' => $category->id]) }}"
+                            class="hidden md:inline-flex px-3 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-md text-xs font-medium">
+                            View products
+                        </a>
+                        @endif
                     </div>
                 </div>
             @empty

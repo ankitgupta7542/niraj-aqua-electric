@@ -58,8 +58,8 @@
             <div>
                 <label for="password" class="block text-sm font-medium text-slate-700">Password</label>
                 <div class="mt-1">
-                    <input id="password" name="password" type="password" autocomplete="current-password" required
-                        class="block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 text-sm">
+                    <x-password-input id="password" name="password" autocomplete="current-password" required
+                        class="block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 text-sm" />
                 </div>
             </div>
 

@@ -13,7 +13,9 @@ class AuthorizationTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private User $storekeeper;
+
     private Product $product;
 
     protected function setUp(): void
@@ -62,7 +64,7 @@ class AuthorizationTest extends TestCase
     public function test_storekeeper_is_forbidden_from_admin_screens(): void
     {
         $this->actingAs($this->storekeeper)->get(route('products.create'))->assertStatus(403);
-        $this->actingAs($this->storekeeper)->get(route('categories.index'))->assertStatus(403);
+        $this->actingAs($this->storekeeper)->get(route('categories.create'))->assertStatus(403);
         $this->actingAs($this->storekeeper)->get(route('users.index'))->assertStatus(403);
         $this->actingAs($this->storekeeper)->get(route('activity-logs.index'))->assertStatus(403);
         $this->actingAs($this->storekeeper)->get(route('settings.index'))->assertStatus(403);
@@ -100,4 +102,3 @@ class AuthorizationTest extends TestCase
         $response->assertSee('100.00');
     }
 }
-

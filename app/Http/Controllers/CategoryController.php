@@ -17,14 +17,16 @@ class CategoryController extends Controller
     public function index(Request $request): View
     {
         $search = $request->query('search');
+        $isAdmin = Auth::user()->isAdmin();
 
-        $categories = Category::withCount('products')
+        $categories = Category::withCount(['products' => fn ($products) => $products->when(! $isAdmin, fn ($q) => $q->active())])
+            ->when(! $isAdmin, fn ($q) => $q->active())
             ->search($search)
             ->orderBy('name')
             ->paginate(15)
             ->withQueryString();
 
-        return view('categories.index', compact('categories', 'search'));
+        return view('categories.index', compact('categories', 'search', 'isAdmin'));
     }
 
     public function create(): View

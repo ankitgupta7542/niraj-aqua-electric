@@ -94,6 +94,7 @@ class SecurityTest extends TestCase
             route('products.show', $this->product),
             route('inventory.stock'),
             route('inventory.history'),
+            route('categories.index'),
         ];
 
         foreach ($staffPages as $url) {
@@ -225,16 +226,14 @@ class SecurityTest extends TestCase
             'name' => 'Short Password',
             'email' => 'short@store.com',
             'password' => 'abc123',
+            'password_confirmation' => 'abc123',
             'role' => 'storekeeper',
             'status' => 'active',
         ])->assertSessionHasErrors('password');
 
-        $this->actingAs($this->admin)->put(route('users.update', $this->storekeeper), [
-            'name' => $this->storekeeper->name,
-            'email' => $this->storekeeper->email,
+        $this->actingAs($this->admin)->put(route('users.password.update', $this->storekeeper), [
             'password' => 'abc123',
-            'role' => 'storekeeper',
-            'status' => 'active',
+            'password_confirmation' => 'abc123',
         ])->assertSessionHasErrors('password');
 
         $this->assertDatabaseMissing('users', ['email' => 'short@store.com']);
@@ -254,6 +253,7 @@ class SecurityTest extends TestCase
             ['GET', route('inventory.stock')],
             ['GET', route('inventory.history')],
             ['POST', route('inventory.stock.adjust')],
+            ['GET', route('categories.index')],
             ['POST', route('logout')],
             ...$this->adminRoutes(),
         ];
@@ -272,7 +272,6 @@ class SecurityTest extends TestCase
             ['GET', route('products.edit', $this->product)],
             ['PUT', route('products.update', $this->product)],
             ['DELETE', route('products.destroy', $this->product)],
-            ['GET', route('categories.index')],
             ['GET', route('categories.create')],
             ['POST', route('categories.store')],
             ['GET', route('categories.edit', $this->category)],
@@ -284,6 +283,7 @@ class SecurityTest extends TestCase
             ['GET', route('users.edit', $this->storekeeper)],
             ['PUT', route('users.update', $this->storekeeper)],
             ['DELETE', route('users.destroy', $this->storekeeper)],
+            ['PUT', route('users.password.update', $this->storekeeper)],
             ['GET', route('activity-logs.index')],
             ['GET', route('settings.index')],
             ['PUT', route('settings.update')],

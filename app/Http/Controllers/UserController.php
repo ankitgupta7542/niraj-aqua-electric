@@ -3,13 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreUserRequest;
+use App\Http\Requests\UpdateUserPasswordRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class UserController extends Controller
@@ -21,12 +24,12 @@ class UserController extends Controller
         $status = $request->query('status');
 
         $users = User::when($search, function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%")
-                  ->orWhere('phone', 'like', "%{$search}%");
-            })
-            ->when($role, fn($q) => $q->where('role', $role))
-            ->when($status, fn($q) => $q->where('status', $status))
+            $q->where('name', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%")
+                ->orWhere('phone', 'like', "%{$search}%");
+        })
+            ->when($role, fn ($q) => $q->where('role', $role))
+            ->when($status, fn ($q) => $q->where('status', $status))
             ->orderBy('id', 'desc')
             ->paginate(15)
             ->withQueryString();
@@ -89,10 +92,6 @@ class UserController extends Controller
             'status' => $validated['status'],
         ];
 
-        if (! empty($validated['password'])) {
-            $data['password'] = Hash::make($validated['password']);
-        }
-
         $user->update($data);
 
         ActivityLog::record(
@@ -104,6 +103,36 @@ class UserController extends Controller
 
         return redirect()->route('users.index')
             ->with('success', "User '{$user->name}' updated successfully.");
+    }
+
+    /**
+     * Set a new password for a user and sign them out of every other device.
+     */
+    public function updatePassword(UpdateUserPasswordRequest $request, User $user): RedirectResponse
+    {
+        $admin = Auth::user();
+
+        $user->forceFill([
+            'password' => Hash::make($request->validated('password')),
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table', 'sessions'))
+                ->where('user_id', $user->id)
+                ->where('id', '!=', $request->session()->getId())
+                ->delete();
+        }
+
+        ActivityLog::record(
+            action: 'user_password_changed',
+            entityType: 'User',
+            entityId: $user->id,
+            description: "Password of '{$user->name}' ({$user->email}) changed by {$admin->name}."
+        );
+
+        return redirect()->route('users.index')
+            ->with('success', "Password of '{$user->name}' updated. They must use the new password from now on.");
     }
 
     public function destroy(User $user): RedirectResponse
@@ -129,4 +158,3 @@ class UserController extends Controller
             ->with('success', "User '{$name}' deleted successfully.");
     }
 }
-
