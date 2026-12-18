@@ -34,7 +34,7 @@ A production-ready, internal inventory management and price register application
 - **Database**: MySQL 8.0+
 - **Frontend / Styling**: Blade templates, Tailwind CSS v4, Vite
 - **Product Photos**: Not stored. Products are text-only (no image uploads), so no file storage is needed.
-- **Testing**: PHPUnit / Laravel Test Suite (32 tests covering Auth, Authorization, Products, Stock, and Acceptance Workflows)
+- **Testing**: PHPUnit / Laravel Test Suite (55 tests covering Auth, Authorization, Security, Products, Stock, and Acceptance Workflows)
 
 ---
 
@@ -101,13 +101,14 @@ Run the complete test suite:
 php artisan test
 ```
 
-All 32 tests (142 assertions) verify:
+All 55 tests (323 assertions) verify:
 - Authentication & Session security
 - Storekeeper restrictions (403 on admin routes)
 - Purchase price invisibility for storekeepers
 - Product CRUD & Form Request validation
 - Stock adjustments & stock movement history
 - Acceptance workflow end-to-end
+- Security: every admin route blocked for staff and guests, HTML escaping, login throttling, session regeneration, security headers
 
 ---
 
@@ -134,27 +135,37 @@ mysql -u root -p niraj_aqua_electric < backup_niraj_aqua_20261008.sql
 
 ## 7. Production Deployment Checklist
 
-1. Set `.env` to production:
-   ```env
-   APP_ENV=production
-   APP_DEBUG=false
-   APP_URL=https://your-shop-domain.com
-   ```
-2. Optimize configuration, routes, and views:
+### Docker (Render or any Docker host)
+
+The `Dockerfile` builds everything itself: production Composer packages, the Vite/Tailwind assets and an Apache + PHP 8.5 image. On every start the container runs `php artisan migrate --force` and `php artisan optimize`, then starts Apache on port 80. `.env` files are never copied into the image (`.dockerignore`), so set these environment variables on the host instead:
+
+| Variable | Value |
+| :--- | :--- |
+| `APP_ENV` | `production` |
+| `APP_DEBUG` | `false` (never `true` on a live site: it shows secrets in error pages) |
+| `APP_KEY` | output of `php artisan key:generate --show` (keep it the same across deploys) |
+| `APP_URL` | `https://your-app.onrender.com` (your real address) |
+| `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | your MySQL details |
+| `MYSQL_ATTR_SSL_CA` | path to the CA certificate if your MySQL provider requires SSL (e.g. Aiven) |
+| `SESSION_SECURE_COOKIE` | `true` |
+| `LOG_CHANNEL` | `stderr` (so logs appear in the host's log viewer) |
+
+Do **not** run `php artisan db:seed` on the live database: it creates the demo accounts with the password `password`. Create the first admin with `php artisan tinker` or change both demo passwords immediately.
+
+### Manual server (no Docker)
+
+1. Set `.env` to production (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://your-shop-domain.com`, `SESSION_SECURE_COOKIE=true`).
+2. Install and build:
    ```bash
-   php artisan config:cache
-   php artisan route:cache
-   php artisan view:cache
+   composer install --no-dev --optimize-autoloader
+   npm ci && npm run build
    ```
-3. Run database migrations:
+3. Run database migrations and cache everything:
    ```bash
    php artisan migrate --force
+   php artisan optimize
    ```
-4. Build assets for production:
-   ```bash
-   npm run build
-   ```
-5. Ensure directory permissions:
+4. Ensure directory permissions:
    - `storage` and `bootstrap/cache` must be writable by the web server process (e.g. `www-data` or `IUSR`).
 
 ---
