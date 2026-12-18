@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $title ?? 'Store Register' }} - {{ \App\Models\Setting::get('store_name', 'Niraj Aqua Electric') }}</title>
+    @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="h-full flex text-slate-800 antialiased font-sans">
