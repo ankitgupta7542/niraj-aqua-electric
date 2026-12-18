@@ -19,6 +19,8 @@ class Product extends Model
         'sku',
         'brand',
         'model_number',
+        'hsn_code',
+        'gst_rate',
         'short_description',
         'description',
         'notes',
@@ -36,6 +38,7 @@ class Product extends Model
             'purchase_price' => 'decimal:2',
             'selling_price' => 'decimal:2',
             'minimum_selling_price' => 'decimal:2',
+            'gst_rate' => 'decimal:2',
             'current_stock' => 'integer',
             'low_stock_threshold' => 'integer',
         ];

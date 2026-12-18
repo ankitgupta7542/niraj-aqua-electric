@@ -200,6 +200,10 @@
                         <dd class="font-mono text-slate-800 text-right break-all">{{ $product->model_number ?? '—' }}</dd>
                     </div>
                     <div class="py-2 flex justify-between gap-3">
+                        <dt class="text-slate-500 shrink-0">HSN / GST</dt>
+                        <dd class="font-mono text-slate-800 text-right">{{ $product->hsn_code ?? '—' }} · {{ $product->gst_rate !== null ? (float) $product->gst_rate.'%' : 'Default' }}</dd>
+                    </div>
+                    <div class="py-2 flex justify-between gap-3">
                         <dt class="text-slate-500 shrink-0">Category</dt>
                         <dd class="font-medium text-slate-800 text-right">{{ $product->category->name ?? 'General' }}</dd>
                     </div>

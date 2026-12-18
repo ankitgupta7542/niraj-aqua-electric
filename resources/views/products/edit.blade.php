@@ -61,6 +61,25 @@
                         class="w-full text-sm rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 focus:ring-1 focus:ring-blue-600 focus:border-blue-600">
                 </div>
 
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">HSN Code <span class="font-normal text-slate-400">(for GST bills)</span></label>
+                    <input type="text" name="hsn_code" value="{{ old('hsn_code', $product->hsn_code) }}" maxlength="20"
+                        placeholder="e.g. 8544"
+                        class="w-full text-sm rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 focus:ring-1 focus:ring-blue-600 focus:border-blue-600">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">GST Rate</label>
+                    @php($selectedGstRate = old('gst_rate', $product->gst_rate !== null ? (string) (float) $product->gst_rate : ''))
+                    <select name="gst_rate"
+                        class="w-full text-sm rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 focus:ring-1 focus:ring-blue-600 focus:border-blue-600">
+                        <option value="">Use default from Bill Settings</option>
+                        @foreach(\App\Models\Bill::GST_RATES as $rate)
+                            <option value="{{ $rate }}" @selected($selectedGstRate !== '' && $selectedGstRate !== null && (float) $selectedGstRate === (float) $rate)>{{ $rate }}%</option>
+                        @endforeach
+                    </select>
+                </div>
+
                 <div class="sm:col-span-2">
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
                     <select name="status" required

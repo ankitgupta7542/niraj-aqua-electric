@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Bill;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\StockHistory;
@@ -20,6 +21,8 @@ class SecurityTest extends TestCase
     private Category $category;
 
     private Product $product;
+
+    private Bill $bill;
 
     protected function setUp(): void
     {
@@ -43,6 +46,16 @@ class SecurityTest extends TestCase
             'minimum_selling_price' => 5000.00,
             'current_stock' => 1,
             'low_stock_threshold' => 0,
+            'status' => 'active',
+        ]);
+
+        $this->bill = Bill::create([
+            'bill_number' => 'INV-TEST-1',
+            'user_id' => $this->admin->id,
+            'bill_date' => now()->toDateString(),
+            'grand_total' => 5500,
+            'seller_details' => Bill::currentSellerDetails(),
+            'options' => [],
             'status' => 'active',
         ]);
     }
@@ -71,6 +84,7 @@ class SecurityTest extends TestCase
         $this->assertSame('Anchor Roma Switch', $this->product->refresh()->name);
         $this->assertSame('Switches', $this->category->refresh()->name);
         $this->assertSame('storekeeper', $this->storekeeper->refresh()->role);
+        $this->assertFalse($this->bill->refresh()->isCancelled());
         $this->assertDatabaseCount('users', 2);
     }
 
@@ -95,6 +109,9 @@ class SecurityTest extends TestCase
             route('inventory.stock'),
             route('inventory.history'),
             route('categories.index'),
+            route('bills.create'),
+            route('bills.index'),
+            route('bills.show', $this->bill),
         ];
 
         foreach ($staffPages as $url) {
@@ -254,6 +271,13 @@ class SecurityTest extends TestCase
             ['GET', route('inventory.history')],
             ['POST', route('inventory.stock.adjust')],
             ['GET', route('categories.index')],
+            ['GET', route('bills.index')],
+            ['GET', route('bills.create')],
+            ['POST', route('bills.store')],
+            ['GET', route('bills.show', $this->bill)],
+            ['GET', route('bills.print', $this->bill)],
+            ['GET', route('bills.pdf', $this->bill)],
+            ['PUT', route('bills.options.update', $this->bill)],
             ['POST', route('logout')],
             ...$this->adminRoutes(),
         ];
@@ -287,6 +311,10 @@ class SecurityTest extends TestCase
             ['GET', route('activity-logs.index')],
             ['GET', route('settings.index')],
             ['PUT', route('settings.update')],
+            ['POST', route('bills.cancel', $this->bill)],
+            ['GET', route('bill-settings.edit')],
+            ['PUT', route('bill-settings.update')],
+            ['GET', route('bill-settings.preview')],
         ];
     }
 }

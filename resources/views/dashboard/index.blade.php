@@ -7,7 +7,14 @@
 <div class="space-y-4 sm:space-y-6">
     <!-- Quick Search -->
     <div class="bg-blue-600 rounded-xl p-4 sm:p-6 text-white">
-        <h2 class="text-base sm:text-xl font-bold mb-1">Quick Product &amp; Price Lookup</h2>
+        <div class="flex items-start justify-between gap-3">
+            <h2 class="text-base sm:text-xl font-bold mb-1">Quick Product &amp; Price Lookup</h2>
+            <a href="{{ route('bills.create') }}"
+                class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 bg-white text-blue-700 hover:bg-blue-50 font-bold rounded-lg text-xs sm:text-sm shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                New Bill
+            </a>
+        </div>
         <p class="text-blue-100 text-xs sm:text-sm mb-3 sm:mb-4">Search any product by name, brand, model or SKU.</p>
         <form action="{{ route('products.index') }}" method="GET" class="flex gap-2">
             <input type="search" name="search"

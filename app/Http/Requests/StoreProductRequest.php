@@ -19,6 +19,8 @@ class StoreProductRequest extends FormRequest
             'category_id' => ['required', 'exists:categories,id'],
             'brand' => ['nullable', 'string', 'max:100'],
             'model_number' => ['nullable', 'string', 'max:100'],
+            'hsn_code' => ['nullable', 'string', 'max:20', 'regex:/^[0-9A-Za-z]+$/'],
+            'gst_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'purchase_price' => ['required', 'numeric', 'min:0'],
             'selling_price' => ['required', 'numeric', 'min:0'],
             'minimum_selling_price' => ['required', 'numeric', 'min:0', 'lte:selling_price'],

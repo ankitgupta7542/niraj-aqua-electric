@@ -9,10 +9,14 @@ A production-ready, internal inventory management and price register application
 - **Price Reference for Bargaining**: Instantly view the normal counter **Selling Price** and the lowest acceptable **Minimum Price** (bargaining floor) during customer negotiations.
 - **Strict Role-Based Security**:
   - **Admin / Owner**: Complete control. Manages products, categories, stock, user accounts, and views confidential financial metrics (Purchase Price, Unit Margins, Potential Profits, Total Stock Value).
-  - **Storekeeper / Staff**: Restricted mode. Super-fast product lookup, selling and bargaining price checks, and live stock tracking. Purchase prices and sensitive margins are strictly hidden across all screens, network responses, and DOM elements. Restricted admin URLs are blocked at the middleware/policy level.
+  - **Storekeeper / Staff**: Restricted mode. Super-fast product lookup, selling and bargaining price checks, and live stock tracking. Purchase prices and sensitive margins are strictly hidden across all screens, network responses, and DOM elements. Restricted admin URLs are blocked by middleware and Form Request checks.
 - **Universal Forgiving Search**: Staff don't need to navigate or memorize categories. A global search bar matches across product names, SKUs, brands, models, and partial terms (e.g., `polycab 1.5 red`, `philips 9w`, `kent ro`).
 - **Audit-Logged Stock Adjustments**: Every stock increase, decrease, or manual audit adjustment requires a reason and is recorded in `stock_histories` and `activity_logs` with a timestamp and staff ID.
-- **No Unnecessary Bloat**: Built cleanly without complex ERP/POS/e-commerce baggage (no shopping carts, payment gateways, online checkouts, or complex invoicing).
+- **Billing with GST (PDF & Print)**: Staff and admin can make bills from the **New Bill** page: search products, adjust quantity and price, add extra items such as fitting charges, and save. Each bill can be printed or downloaded as a PDF (generated on the server for free with `dompdf`, no outside service). Saving a bill reduces stock and records it in Stock History; the admin can cancel a bill, which puts the stock back. Staff cannot bill below a product's minimum price; the admin can.
+- **Bill Settings (admin)**: Shop GSTIN and state, bill number prefix, GST rate and whether prices include GST, bill headings, terms, thank-you line, up to 5 extra fields (e.g. Payment mode, Warranty) and which sections are ticked by default. A **See sample bill** button shows the result before billing. Each bill keeps a copy of the shop details used at the time, so later changes never alter old bills.
+- **Staff Category Browsing**: Staff can open a read-only list of active categories and jump to each category's products.
+- **Password Management**: Admin can set a new password for any user (they are signed out of other devices); every password field has a show/hide button.
+- **No Unnecessary Bloat**: Built cleanly without complex ERP/POS/e-commerce baggage (no shopping carts, payment gateways or online checkouts).
 
 ---
 
@@ -20,8 +24,8 @@ A production-ready, internal inventory management and price register application
 
 | Role | Email | Password | Allowed Capabilities |
 | :--- | :--- | :--- | :--- |
-| **Owner / Admin** | `admin@store.com` | `password` | Full CRUD, Purchase Price, Users, Settings, Activity Audit |
-| **Storekeeper** | `storekeeper@store.com` | `password` | Product Search, View Price & Bargaining Floor, Stock Levels |
+| **Owner / Admin** | `admin@store.com` | `password` | Full CRUD, Purchase Price, Users, Settings, Bill Settings, Cancel Bills, Activity Audit |
+| **Storekeeper** | `storekeeper@store.com` | `password` | Product Search, View Price & Bargaining Floor, Categories, Stock Levels, Make Bills |
 
 > **Important:** these demo accounts are created only by `php artisan db:seed` for local testing. Never seed them on a live server, or change both passwords immediately if you did.
 
@@ -33,8 +37,9 @@ A production-ready, internal inventory management and price register application
 - **PHP**: PHP 8.5+
 - **Database**: MySQL 8.0+
 - **Frontend / Styling**: Blade templates, Tailwind CSS v4, Vite
+- **PDF Bills**: `dompdf/dompdf` (free, open source, runs inside the app)
 - **Product Photos**: Not stored. Products are text-only (no image uploads), so no file storage is needed.
-- **Testing**: PHPUnit / Laravel Test Suite (55 tests covering Auth, Authorization, Security, Products, Stock, and Acceptance Workflows)
+- **Testing**: PHPUnit / Laravel Test Suite (74 tests covering Auth, Authorization, Security, Products, Stock, Billing, and Acceptance Workflows)
 
 ---
 
@@ -101,7 +106,7 @@ Run the complete test suite:
 php artisan test
 ```
 
-All 55 tests (323 assertions) verify:
+All 74 tests (474 assertions) verify:
 - Authentication & Session security
 - Storekeeper restrictions (403 on admin routes)
 - Purchase price invisibility for storekeepers
@@ -109,6 +114,7 @@ All 55 tests (323 assertions) verify:
 - Stock adjustments & stock movement history
 - Acceptance workflow end-to-end
 - Security: every admin route blocked for staff and guests, HTML escaping, login throttling, session regeneration, security headers
+- Billing: GST maths (included / added on top / IGST), stock reduction and return on cancel, minimum price rule, PDF download, printed sections, Bill Settings
 
 ---
 
@@ -145,6 +151,7 @@ The `Dockerfile` builds everything itself: production Composer packages, the Vit
 | `APP_DEBUG` | `false` (never `true` on a live site: it shows secrets in error pages) |
 | `APP_KEY` | output of `php artisan key:generate --show` (keep it the same across deploys) |
 | `APP_URL` | `https://your-app.onrender.com` (your real address) |
+| `APP_TIMEZONE` | `Asia/Kolkata` (already the default; sets bill dates and times to Indian time) |
 | `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | your MySQL details |
 | `MYSQL_ATTR_SSL_CA` | path to the CA certificate if your MySQL provider requires SSL (e.g. Aiven) |
 | `SESSION_SECURE_COOKIE` | `true` |

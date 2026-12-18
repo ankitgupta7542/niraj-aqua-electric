@@ -18,3 +18,9 @@ document.addEventListener('click', (event) => {
     toggle.setAttribute('aria-label', label);
     toggle.setAttribute('title', label);
 });
+
+// New bill form (only on the billing page).
+const billForm = document.querySelector('[data-bill-form]');
+if (billForm) {
+    import('./bill-form.js').then(({ initBillForm }) => initBillForm(billForm));
+}
