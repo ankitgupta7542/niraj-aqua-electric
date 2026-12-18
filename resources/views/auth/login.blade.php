@@ -50,7 +50,7 @@
                 <label for="email" class="block text-sm font-medium text-slate-700">Email Address</label>
                 <div class="mt-1">
                     <input id="email" name="email" type="email" autocomplete="email" required
-                        value="{{ old('email', 'admin@store.com') }}"
+                        value="{{ old('email') }}"
                         class="block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 text-sm">
                 </div>
             </div>
@@ -59,7 +59,6 @@
                 <label for="password" class="block text-sm font-medium text-slate-700">Password</label>
                 <div class="mt-1">
                     <input id="password" name="password" type="password" autocomplete="current-password" required
-                        value="password"
                         class="block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 text-sm">
                 </div>
             </div>
@@ -79,28 +78,7 @@
                 </button>
             </div>
         </form>
-
-        <div class="mt-6 pt-6 border-t border-slate-100">
-            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 text-center">Quick Demo Login</p>
-            <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="fillCredentials('admin@store.com', 'password')"
-                    class="inline-flex justify-center items-center px-3 py-1.5 border border-slate-200 rounded-md text-xs font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 transition">
-                    Fill Admin
-                </button>
-                <button type="button" onclick="fillCredentials('storekeeper@store.com', 'password')"
-                    class="inline-flex justify-center items-center px-3 py-1.5 border border-slate-200 rounded-md text-xs font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 transition">
-                    Fill Storekeeper
-                </button>
-            </div>
-        </div>
     </div>
 </div>
-
-<script>
-    function fillCredentials(email, pass) {
-        document.getElementById('email').value = email;
-        document.getElementById('password').value = pass;
-    }
-</script>
 @endsection
 

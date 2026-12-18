@@ -23,7 +23,7 @@ A production-ready, internal inventory management and price register application
 | **Owner / Admin** | `admin@store.com` | `password` | Full CRUD, Purchase Price, Users, Settings, Activity Audit |
 | **Storekeeper** | `storekeeper@store.com` | `password` | Product Search, View Price & Bargaining Floor, Stock Levels |
 
-*(A quick credential auto-fill button is available on the login page for convenience during testing).*
+> **Important:** these demo accounts are created only by `php artisan db:seed` for local testing. Never seed them on a live server, or change both passwords immediately if you did.
 
 ---
 

@@ -26,6 +26,16 @@ class AuthenticationTest extends TestCase
         $response->assertSee('Sign in to your account');
     }
 
+    public function test_login_screen_does_not_expose_demo_credentials(): void
+    {
+        $response = $this->get('/login');
+
+        $response->assertOk();
+        $response->assertDontSee('admin@store.com');
+        $response->assertDontSee('storekeeper@store.com');
+        $response->assertDontSee('value="password"', false);
+    }
+
     public function test_user_can_login_with_valid_credentials(): void
     {
         $user = User::factory()->create([
