@@ -90,6 +90,51 @@
             </button>
         </div>
     </form>
+
+    <form action="{{ route('settings.inventory.clear') }}" method="POST"
+        class="bg-white rounded-xl border border-red-200 p-4 sm:p-8 space-y-4"
+        onsubmit="return confirm('This permanently removes ALL products, categories, bills and stock history. Continue?');">
+        @csrf
+
+        <div class="border-b border-red-100 pb-4">
+            <h3 class="text-sm font-bold text-red-700 uppercase tracking-wider flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-red-600"></span>
+                Remove Demo Data
+            </h3>
+            <p class="text-xs text-slate-500 mt-1">
+                Use this once before you start entering your real products. It permanently removes every product,
+                category, bill and stock history entry. Users, store settings, bill settings and the activity log are kept,
+                and bill numbers start again from 1. This cannot be undone.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label for="clear_current_password" class="block text-xs font-semibold text-slate-700 mb-1">Your Password <span class="text-red-500">*</span></label>
+                <x-password-input id="clear_current_password" name="current_password" required autocomplete="current-password"
+                    class="w-full text-sm rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 focus:ring-1 focus:ring-red-600 focus:border-red-600" />
+                @error('current_password')
+                    <p class="text-[11px] text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div>
+                <label for="clear_confirmation" class="block text-xs font-semibold text-slate-700 mb-1">Type DELETE to confirm <span class="text-red-500">*</span></label>
+                <input id="clear_confirmation" type="text" name="confirmation" required autocomplete="off" placeholder="DELETE"
+                    class="w-full text-sm font-mono rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 focus:ring-1 focus:ring-red-600 focus:border-red-600">
+                @error('confirmation')
+                    <p class="text-[11px] text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+        </div>
+
+        <div class="flex justify-end pt-2">
+            <button type="submit"
+                class="px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-semibold transition shadow-sm">
+                Remove All Demo Data
+            </button>
+        </div>
+    </form>
 </div>
 @endsection
 

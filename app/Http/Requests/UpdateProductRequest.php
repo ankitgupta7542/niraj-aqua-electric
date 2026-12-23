@@ -28,6 +28,7 @@ class UpdateProductRequest extends FormRequest
             'selling_price' => ['required', 'numeric', 'min:0'],
             'minimum_selling_price' => ['required', 'numeric', 'min:0', 'lte:selling_price'],
             'current_stock' => ['required', 'integer', 'min:0'],
+            'original_stock' => ['nullable', 'integer', 'min:0'],
             'low_stock_threshold' => ['required', 'integer', 'min:0'],
             'short_description' => ['nullable', 'string', 'max:500'],
             'description' => ['nullable', 'string'],

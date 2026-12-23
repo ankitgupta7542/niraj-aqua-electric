@@ -27,3 +27,4 @@ storage/framework/sessions/*
 storage/framework/views/*
 storage/app/public/*
 bootstrap/cache/*.php
+.memory

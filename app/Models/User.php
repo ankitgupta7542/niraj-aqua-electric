@@ -70,6 +70,11 @@ class User extends Authenticatable
         return $this->hasMany(StockHistory::class);
     }
 
+    public function bills(): HasMany
+    {
+        return $this->hasMany(Bill::class);
+    }
+
     public function activityLogs(): HasMany
     {
         return $this->hasMany(ActivityLog::class);

@@ -24,9 +24,11 @@ class UserController extends Controller
         $status = $request->query('status');
 
         $users = User::when($search, function ($q) use ($search) {
-            $q->where('name', 'like', "%{$search}%")
-                ->orWhere('email', 'like', "%{$search}%")
-                ->orWhere('phone', 'like', "%{$search}%");
+            $q->where(function ($inner) use ($search) {
+                $inner->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            });
         })
             ->when($role, fn ($q) => $q->where('role', $role))
             ->when($status, fn ($q) => $q->where('status', $status))
@@ -141,6 +143,13 @@ class UserController extends Controller
 
         if ($admin->id === $user->id) {
             return back()->withErrors(['error' => 'You cannot delete your own account.']);
+        }
+
+        // Bills and stock history must keep showing who made them, so such users are deactivated instead.
+        if ($user->bills()->exists() || $user->stockHistories()->exists()) {
+            return back()->withErrors([
+                'error' => "'{$user->name}' has bills or stock history, so the account cannot be deleted. Edit the user and set the status to Inactive instead.",
+            ]);
         }
 
         $name = $user->name;

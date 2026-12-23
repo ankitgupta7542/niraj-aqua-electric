@@ -61,7 +61,9 @@ RUN composer dump-autoload --optimize --no-dev --no-interaction \
     && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache
 
+RUN sed -i 's/\r$//' docker-start.sh && chmod +x docker-start.sh
+
 EXPOSE 80
 
-# On every start: apply new migrations, cache config/routes/views, then serve.
-CMD ["sh", "-c", "php artisan migrate --force && php artisan optimize && chown -R www-data:www-data storage bootstrap/cache && exec apache2-foreground"]
+# On every start: migrations, optional first admin and demo data, caches, then Apache (see docker-start.sh).
+CMD ["sh", "./docker-start.sh"]

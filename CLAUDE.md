@@ -156,3 +156,7 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
 </laravel-boost-guidelines>
+
+## Project memory
+All planning and project knowledge lives in `.memory/`. Read `.memory/00-INDEX.md` before
+starting any task, then the task/module files it points to. Keep it updated (rules in the index).

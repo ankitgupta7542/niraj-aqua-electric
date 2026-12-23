@@ -14,6 +14,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ProductController extends Controller
@@ -173,10 +174,14 @@ class ProductController extends Controller
 
         DB::beginTransaction();
         try {
+            // Lock the row so a bill or stock adjustment saved meanwhile is not overwritten.
+            $product = Product::lockForUpdate()->findOrFail($product->id);
+
             $oldPurchase = $product->purchase_price;
             $oldSelling = $product->selling_price;
             $oldMin = $product->minimum_selling_price;
             $oldStock = $product->current_stock;
+            $newStock = $this->resolveEditedStock($validated, $oldStock);
 
             $product->update([
                 'category_id' => $validated['category_id'],
@@ -192,7 +197,7 @@ class ProductController extends Controller
                 'purchase_price' => $validated['purchase_price'],
                 'selling_price' => $validated['selling_price'],
                 'minimum_selling_price' => $validated['minimum_selling_price'],
-                'current_stock' => $validated['current_stock'],
+                'current_stock' => $newStock,
                 'low_stock_threshold' => $validated['low_stock_threshold'],
                 'status' => $validated['status'],
             ]);
@@ -214,7 +219,8 @@ class ProductController extends Controller
             // Log price changes if changed
             $priceNote = '';
             if ($oldSelling != $product->selling_price || $oldMin != $product->minimum_selling_price || $oldPurchase != $product->purchase_price) {
-                $priceNote = " Prices updated: Selling ₹{$oldSelling} -> ₹{$product->selling_price}, Min ₹{$oldMin} -> ₹{$product->minimum_selling_price}.";
+                $currency = Setting::get('currency_symbol', '₹');
+                $priceNote = " Prices updated: Selling {$currency}{$oldSelling} -> {$currency}{$product->selling_price}, Min {$currency}{$oldMin} -> {$currency}{$product->minimum_selling_price}.";
             }
 
             ActivityLog::record(
@@ -228,6 +234,10 @@ class ProductController extends Controller
 
             return redirect()->route('products.show', $product)
                 ->with('success', "Product '{$product->name}' updated successfully.");
+        } catch (ValidationException $e) {
+            DB::rollBack();
+
+            throw $e;
         } catch (QueryException $e) {
             DB::rollBack();
             report($e);
@@ -236,6 +246,37 @@ class ProductController extends Controller
                 'error' => 'Product could not be updated. Please try again.',
             ]);
         }
+    }
+
+    /**
+     * Work out the stock to save from the edit form without undoing sales made while the form was open.
+     *
+     * The form sends the stock it showed as `original_stock`. If the admin left the number alone, the
+     * live stock is kept. If they typed a new number but the stock moved meanwhile, the save is refused.
+     *
+     * @param  array<string, mixed>  $validated
+     */
+    private function resolveEditedStock(array $validated, int $liveStock): int
+    {
+        $submittedStock = (int) $validated['current_stock'];
+
+        if (! isset($validated['original_stock'])) {
+            return $submittedStock;
+        }
+
+        $originalStock = (int) $validated['original_stock'];
+
+        if ($submittedStock === $originalStock) {
+            return $liveStock;
+        }
+
+        if ($liveStock !== $originalStock) {
+            throw ValidationException::withMessages([
+                'current_stock' => "Stock changed from {$originalStock} to {$liveStock} while you were editing (a sale or adjustment was saved). Check the new number and save again.",
+            ]);
+        }
+
+        return $submittedStock;
     }
 
     public function destroy(Product $product): RedirectResponse

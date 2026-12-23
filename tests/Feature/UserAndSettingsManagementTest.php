@@ -3,9 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\ActivityLog;
+use App\Models\Bill;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Models\StockHistory;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -220,5 +222,87 @@ class UserAndSettingsManagementTest extends TestCase
             ->assertOk()
             ->assertSee('Old login entry')
             ->assertDontSee('Fresh login entry');
+    }
+
+    public function test_user_search_respects_the_role_filter(): void
+    {
+        User::factory()->create(['name' => 'Ramesh Admin', 'role' => 'admin']);
+        User::factory()->create(['name' => 'Ramesh Staff', 'role' => 'storekeeper']);
+
+        $this->actingAs($this->admin)
+            ->get(route('users.index', ['search' => 'Ramesh', 'role' => 'storekeeper']))
+            ->assertOk()
+            ->assertSee('Ramesh Staff')
+            ->assertDontSee('Ramesh Admin');
+    }
+
+    public function test_user_who_made_bills_cannot_be_deleted(): void
+    {
+        Bill::create([
+            'bill_number' => 'INV-0001',
+            'user_id' => $this->storekeeper->id,
+            'bill_date' => now()->toDateString(),
+            'status' => 'active',
+        ]);
+
+        $response = $this->actingAs($this->admin)->delete(route('users.destroy', $this->storekeeper));
+
+        $response->assertSessionHasErrors([
+            'error' => "'{$this->storekeeper->name}' has bills or stock history, so the account cannot be deleted. Edit the user and set the status to Inactive instead.",
+        ]);
+        $this->assertDatabaseHas('users', ['id' => $this->storekeeper->id]);
+    }
+
+    public function test_user_with_stock_history_cannot_be_deleted(): void
+    {
+        $category = Category::create(['name' => 'Fans', 'slug' => 'fans', 'status' => 'active']);
+        $product = Product::create([
+            'category_id' => $category->id, 'name' => 'Fan', 'sku' => 'FAN-1',
+            'purchase_price' => 1, 'selling_price' => 2, 'minimum_selling_price' => 2,
+            'current_stock' => 1, 'low_stock_threshold' => 0, 'status' => 'active',
+        ]);
+        StockHistory::create([
+            'product_id' => $product->id, 'user_id' => $this->storekeeper->id,
+            'previous_quantity' => 0, 'quantity_changed' => 1, 'new_quantity' => 1,
+            'type' => 'Stock Added', 'reason' => 'Delivery',
+        ]);
+
+        $this->actingAs($this->admin)->delete(route('users.destroy', $this->storekeeper))
+            ->assertSessionHasErrors('error');
+
+        $this->assertDatabaseHas('users', ['id' => $this->storekeeper->id]);
+    }
+
+    public function test_user_without_bills_or_stock_history_can_be_deleted(): void
+    {
+        $this->actingAs($this->admin)->delete(route('users.destroy', $this->storekeeper))
+            ->assertRedirect(route('users.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('users', ['id' => $this->storekeeper->id]);
+    }
+
+    public function test_unsaved_store_details_never_show_demo_values_on_settings_or_bills(): void
+    {
+        // A live database is not seeded, so these settings have no rows yet.
+        $this->actingAs($this->admin)
+            ->get(route('settings.index'))
+            ->assertOk()
+            ->assertDontSee('Shop No. 4')
+            ->assertDontSee('98765 43210');
+
+        $seller = Bill::currentSellerDetails();
+        $this->assertSame('', $seller['address']);
+        $this->assertSame('', $seller['phone']);
+        $this->assertSame('', $seller['tagline']);
+    }
+
+    public function test_saved_store_details_reach_new_bills_after_being_read_once(): void
+    {
+        Bill::currentSellerDetails();
+
+        Setting::set('store_address', 'Station Road, Gorakhpur');
+
+        $this->assertSame('Station Road, Gorakhpur', Bill::currentSellerDetails()['address']);
     }
 }

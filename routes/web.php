@@ -72,6 +72,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         // Settings
         Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
         Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');
+        Route::post('/settings/clear-inventory', [SettingController::class, 'clearInventory'])->name('settings.inventory.clear');
     });
 
     // Product Detail (Placed after create route to avoid wildcard conflict)

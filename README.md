@@ -39,7 +39,7 @@ A production-ready, internal inventory management and price register application
 - **Frontend / Styling**: Blade templates, Tailwind CSS v4, Vite
 - **PDF Bills**: `dompdf/dompdf` (free, open source, runs inside the app)
 - **Product Photos**: Not stored. Products are text-only (no image uploads), so no file storage is needed.
-- **Testing**: PHPUnit / Laravel Test Suite (74 tests covering Auth, Authorization, Security, Products, Stock, Billing, and Acceptance Workflows)
+- **Testing**: PHPUnit / Laravel Test Suite (97 tests covering Auth, Authorization, Security, Products, Stock, Billing, Go-live setup, and a full end-to-end workflow)
 
 ---
 
@@ -106,7 +106,7 @@ Run the complete test suite:
 php artisan test
 ```
 
-All 74 tests (474 assertions) verify:
+All 97 tests (655 assertions) verify:
 - Authentication & Session security
 - Storekeeper restrictions (403 on admin routes)
 - Purchase price invisibility for storekeepers
@@ -143,7 +143,7 @@ mysql -u root -p niraj_aqua_electric < backup_niraj_aqua_20261008.sql
 
 ### Docker (Render or any Docker host)
 
-The `Dockerfile` builds everything itself: production Composer packages, the Vite/Tailwind assets and an Apache + PHP 8.5 image. On every start the container runs `php artisan migrate --force` and `php artisan optimize`, then starts Apache on port 80. `.env` files are never copied into the image (`.dockerignore`), so set these environment variables on the host instead:
+The `Dockerfile` builds everything itself: production Composer packages, the Vite/Tailwind assets and an Apache + PHP 8.5 image. On every start the container (`docker-start.sh`) runs `php artisan migrate --force`, creates the first admin if `ADMIN_EMAIL` and `ADMIN_PASSWORD` are set and no admin exists yet, loads the sample products once if `SEED_DEMO_DATA=true`, runs `php artisan optimize`, then starts Apache on `$PORT` (80 if not set). `.env` files are never copied into the image (`.dockerignore`), so set these environment variables on the host instead:
 
 | Variable | Value |
 | :--- | :--- |
@@ -156,8 +156,21 @@ The `Dockerfile` builds everything itself: production Composer packages, the Vit
 | `MYSQL_ATTR_SSL_CA` | path to the CA certificate if your MySQL provider requires SSL (e.g. Aiven) |
 | `SESSION_SECURE_COOKIE` | `true` |
 | `LOG_CHANNEL` | `stderr` (so logs appear in the host's log viewer) |
+| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | the owner's first login (password at least 8 characters). Used only while no admin exists; delete `ADMIN_PASSWORD` from the host after the first successful login |
+| `SEED_DEMO_DATA` | `true` to load the sample categories and products once on the first deploy (no demo users, no fake shop details). It never comes back after it is removed |
 
-Do **not** run `php artisan db:seed` on the live database: it creates the demo accounts with the password `password`. Create the first admin with `php artisan tinker` or change both demo passwords immediately.
+Do **not** run `php artisan db:seed` on the live database: it creates the demo accounts with the password `password`.
+
+#### Going live, step by step
+
+1. Create a MySQL database and set all the variables above on the host, including `ADMIN_*` and `SEED_DEMO_DATA=true`.
+2. Deploy. Open the site and log in with `ADMIN_EMAIL` / `ADMIN_PASSWORD`, then remove `ADMIN_PASSWORD` from the host.
+3. Fill in **Settings** (shop name, address, phone) and **Bill Settings** (GSTIN, state, bill prefix, GST rate).
+4. Create the staff logins under **Users**.
+5. When the owner has tried everything, open **Settings → Remove Demo Data**, enter the admin password and type `DELETE`. All products, categories, bills and stock history are removed (users and settings stay) and bill numbers start again from 1.
+6. Add the real categories and products.
+
+With shell access the same can be done by hand: `php artisan app:create-admin` (asks for name, email, password) and `php artisan app:load-demo-data`.
 
 ### Manual server (no Docker)
 

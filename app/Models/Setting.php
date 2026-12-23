@@ -15,12 +15,15 @@ class Setting extends Model
         'value',
     ];
 
+    /**
+     * Read a stored setting. Only the stored value is cached, never the default, so callers that pass
+     * different defaults can never leak theirs to each other.
+     */
     public static function get(string $key, ?string $default = null): ?string
     {
-        return Cache::rememberForever("setting_{$key}", function () use ($key, $default) {
-            $record = self::where('key', $key)->first();
-            return $record ? $record->value : $default;
-        });
+        $stored = Cache::rememberForever("setting_{$key}", fn (): ?string => self::where('key', $key)->value('value'));
+
+        return $stored ?? $default;
     }
 
     public static function set(string $key, ?string $value): void
@@ -29,4 +32,3 @@ class Setting extends Model
         Cache::forget("setting_{$key}");
     }
 }
-
